@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dokter;
 
+use App\Events\AntrianDiperbarui;
 use App\Http\Controllers\Controller;
 use App\Models\DaftarPoli;
 use App\Models\DetailPeriksa;
@@ -79,9 +80,36 @@ class PeriksaPasienController extends Controller
             return $periksa;
         });
 
+        $this->siarkanAntrian($daftarPoli);
+
         return redirect()
             ->route('periksa-pasien.index')
             ->with('success', 'Data periksa berhasil disimpan.');
+    }
+
+    /**
+     * Siarkan nomor antrian terbaru untuk jadwal pendaftaran ini.
+     *
+     * Dipisah supaya kegagalan broadcast (mis. Reverb belum dijalankan) tidak
+     * membatalkan penyimpanan pemeriksaan yang sudah tersimpan.
+     */
+    private function siarkanAntrian(DaftarPoli $daftarPoli): void
+    {
+        $jadwal = $daftarPoli->jadwalPeriksa;
+
+        if (! $jadwal) {
+            return;
+        }
+
+        try {
+            AntrianDiperbarui::dispatch(
+                $jadwal->id,
+                $jadwal->dokter?->id_poli,
+                $jadwal->fresh()->nomorDilayani(),
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /**

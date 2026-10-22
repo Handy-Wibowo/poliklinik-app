@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\AntrianDiperbarui;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Pasien\PembayaranController as PembayaranPasienController;
 use App\Models\DaftarPoli;
@@ -75,7 +76,10 @@ class PembayaranController extends Controller
 
         // Pembayaran lunas menutup kunjungan: pendaftaran menjadi selesai
         // sehingga pasien boleh mendaftar lagi.
-        $periksa->daftarPoli?->update(['status' => DaftarPoli::STATUS_SELESAI]);
+        $daftarPoli = $periksa->daftarPoli;
+        $daftarPoli?->update(['status' => DaftarPoli::STATUS_SELESAI]);
+
+        $this->siarkanAntrian($daftarPoli);
 
         // Satu kejadian verifikasi = tepat satu notifikasi untuk pasien.
         $pasien = $periksa->daftarPoli?->pasien;
@@ -88,5 +92,28 @@ class PembayaranController extends Controller
             ->route('admin.pembayaran.index')
             ->with('message', 'Pembayaran berhasil diverifikasi.')
             ->with('type', 'success');
+    }
+
+    /**
+     * Siarkan nomor antrian terbaru; kegagalan broadcast tidak boleh
+     * membatalkan verifikasi yang sudah tersimpan.
+     */
+    private function siarkanAntrian(?DaftarPoli $daftarPoli): void
+    {
+        $jadwal = $daftarPoli?->jadwalPeriksa;
+
+        if (! $jadwal) {
+            return;
+        }
+
+        try {
+            AntrianDiperbarui::dispatch(
+                $jadwal->id,
+                $jadwal->dokter?->id_poli,
+                $jadwal->fresh()->nomorDilayani(),
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }
