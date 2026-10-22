@@ -11,6 +11,9 @@ class UserSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * Memakai firstOrCreate agar aman dijalankan berulang kali tanpa
+     * error duplikat email. Data akun yang sudah ada tidak ditimpa.
      */
     public function run(): void
     {
@@ -36,7 +39,10 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
-            User::create($user);
+            User::firstOrCreate(
+                ['email' => $user['email']],
+                $user
+            );
         }
     }
 }
