@@ -164,7 +164,7 @@ development**. Setiap fitur memiliki berkas uji tersendiri:
 
 ## 6. Migrasi Database
 
-Empat migrasi ditambahkan di atas skema awal (semuanya **aditif**, tidak ada kolom
+Lima migrasi ditambahkan di atas skema awal (semuanya **aditif**, tidak ada kolom
 yang dihapus):
 
 | Berkas | Perubahan |
@@ -173,6 +173,7 @@ yang dihapus):
 | `2026_10_22_130002_add_pembayaran_to_periksa_table.php` | `periksa.status_pembayaran` (belum/menunggu/lunas), `bukti_pembayaran`, `diverifikasi_pada`, `diverifikasi_oleh` |
 | `2026_10_22_130003_add_status_to_daftar_poli_table.php` | `daftar_poli.status` (menunggu/diperiksa/selesai) |
 | `2026_10_22_123807_create_notifications_table.php` | Tabel `notifications` standar Laravel |
+| `2026_10_22_140001_add_jumlah_to_detail_periksa_table.php` | `detail_periksa.jumlah` unsigned integer default 1 |
 
 ---
 
@@ -207,6 +208,13 @@ yang dihapus):
 12. **Password disimpan hashed** lewat cast `'password' => 'hashed'` dan validasi
     `current_password`, `min:8`, `confirmed`, `different:current_password` di
     `UpdatePasswordRequest`.
+13. **Jumlah obat dicatat per baris resep.** `detail_periksa.jumlah` (default 1) diisi
+    dari form, dan **biaya dihitung server**: `subtotal obat (harga x jumlah) +
+    Rp 150.000`, bukan angka kiriman klien — `biaya_periksa` tidak lagi diterima dari
+    request sehingga tagihan tidak bisa diturunkan lewat devtools.
+14. **Payload obat menerima dua bentuk.** `[{"id":1,"jumlah":3}]` dari form sekarang,
+    dan `[1,2]` (payload lama) tetap diterima dengan jumlah 1. Id obat yang tidak
+    terdaftar atau jumlah < 1 ditolak sebagai error validasi `obat_json`.
 
 ---
 

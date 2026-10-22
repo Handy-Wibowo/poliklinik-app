@@ -62,11 +62,13 @@ class PeriksaPasienStoreTest extends TestCase
         $paracetamol = Obat::create(['nama_obat' => 'Paracetamol', 'kemasan' => 'Tablet', 'harga' => 5000]);
         $amoxicillin = Obat::create(['nama_obat' => 'Amoxicillin', 'kemasan' => 'Kapsul', 'harga' => 12000]);
 
-        // Payload persis seperti yang dikirim form: subtotal obat, bukan biaya total.
+        // Payload seperti yang dikirim form: id obat + jumlah per baris.
         $response = $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
             'id_daftar_poli' => $this->daftar->id,
-            'obat_json' => json_encode([$paracetamol->id, $amoxicillin->id]),
-            'biaya_periksa' => 17000,
+            'obat_json' => json_encode([
+                ['id' => $paracetamol->id, 'jumlah' => 1],
+                ['id' => $amoxicillin->id, 'jumlah' => 1],
+            ]),
             'catatan' => 'Minum obat setelah makan',
         ]);
 
@@ -93,7 +95,6 @@ class PeriksaPasienStoreTest extends TestCase
         $response = $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
             'id_daftar_poli' => $this->daftar->id,
             'obat_json' => '[]',
-            'biaya_periksa' => 0,
         ]);
 
         $response->assertRedirect(route('periksa-pasien.index'));
@@ -104,13 +105,13 @@ class PeriksaPasienStoreTest extends TestCase
         $this->assertSame(0, DetailPeriksa::count());
     }
 
-    public function test_store_requires_obat_json_and_biaya(): void
+    public function test_store_requires_obat_json(): void
     {
         $response = $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
             'id_daftar_poli' => $this->daftar->id,
         ]);
 
-        $response->assertSessionHasErrors(['obat_json', 'biaya_periksa']);
+        $response->assertSessionHasErrors(['obat_json']);
         $this->assertSame(0, Periksa::count());
     }
 
@@ -119,7 +120,6 @@ class PeriksaPasienStoreTest extends TestCase
         $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
             'id_daftar_poli' => $this->daftar->id,
             'obat_json' => '[]',
-            'biaya_periksa' => 0,
         ]);
 
         $response = $this->actingAs($this->dokter)->get('/dokter/periksa-pasien');
@@ -127,5 +127,94 @@ class PeriksaPasienStoreTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Sudah Diperiksa');
         $response->assertDontSee(route('periksa-pasien.create', $this->daftar->id), false);
+    }
+
+    public function test_jumlah_multiplies_the_medicine_price(): void
+    {
+        $paracetamol = Obat::create(['nama_obat' => 'Paracetamol', 'kemasan' => 'Tablet', 'harga' => 5000]);
+
+        $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
+            'id_daftar_poli' => $this->daftar->id,
+            'obat_json' => json_encode([['id' => $paracetamol->id, 'jumlah' => 3]]),
+        ]);
+
+        $periksa = Periksa::first();
+        // 5000 x 3 = 15000 obat + 150000 jasa
+        $this->assertSame(165000, $periksa->biaya_periksa);
+
+        $detail = DetailPeriksa::where('id_periksa', $periksa->id)->first();
+        $this->assertSame(3, $detail->jumlah);
+        $this->assertSame(15000, $detail->subtotal());
+    }
+
+    public function test_jumlah_below_one_is_rejected(): void
+    {
+        $paracetamol = Obat::create(['nama_obat' => 'Paracetamol', 'kemasan' => 'Tablet', 'harga' => 5000]);
+
+        $response = $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
+            'id_daftar_poli' => $this->daftar->id,
+            'obat_json' => json_encode([['id' => $paracetamol->id, 'jumlah' => 0]]),
+        ]);
+
+        $response->assertSessionHasErrors(['obat_json']);
+        $this->assertSame(0, Periksa::count());
+    }
+
+    public function test_unknown_obat_id_is_rejected(): void
+    {
+        $response = $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
+            'id_daftar_poli' => $this->daftar->id,
+            'obat_json' => json_encode([['id' => 999999, 'jumlah' => 1]]),
+        ]);
+
+        $response->assertSessionHasErrors(['obat_json']);
+        $this->assertSame(0, Periksa::count());
+    }
+
+    public function test_legacy_obat_id_list_is_still_accepted_as_jumlah_one(): void
+    {
+        $paracetamol = Obat::create(['nama_obat' => 'Paracetamol', 'kemasan' => 'Tablet', 'harga' => 5000]);
+
+        $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
+            'id_daftar_poli' => $this->daftar->id,
+            'obat_json' => json_encode([$paracetamol->id]),
+        ]);
+
+        $periksa = Periksa::first();
+        $this->assertSame(155000, $periksa->biaya_periksa);
+        $this->assertSame(1, DetailPeriksa::where('id_periksa', $periksa->id)->value('jumlah'));
+    }
+
+    public function test_duplicate_obat_ids_are_merged(): void
+    {
+        $paracetamol = Obat::create(['nama_obat' => 'Paracetamol', 'kemasan' => 'Tablet', 'harga' => 5000]);
+
+        $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
+            'id_daftar_poli' => $this->daftar->id,
+            'obat_json' => json_encode([
+                ['id' => $paracetamol->id, 'jumlah' => 2],
+                ['id' => $paracetamol->id, 'jumlah' => 3],
+            ]),
+        ]);
+
+        $periksa = Periksa::first();
+        // 5000 x (2+3) = 25000 + 150000
+        $this->assertSame(175000, $periksa->biaya_periksa);
+        $this->assertSame(1, DetailPeriksa::where('id_periksa', $periksa->id)->count());
+        $this->assertSame(5, DetailPeriksa::where('id_periksa', $periksa->id)->value('jumlah'));
+    }
+
+    public function test_forged_biaya_periksa_from_client_is_ignored(): void
+    {
+        $paracetamol = Obat::create(['nama_obat' => 'Paracetamol', 'kemasan' => 'Tablet', 'harga' => 5000]);
+
+        $this->actingAs($this->dokter)->post('/dokter/periksa-pasien', [
+            'id_daftar_poli' => $this->daftar->id,
+            'obat_json' => json_encode([['id' => $paracetamol->id, 'jumlah' => 1]]),
+            // Klien mencoba menurunkan tagihan lewat devtools.
+            'biaya_periksa' => 1,
+        ]);
+
+        $this->assertSame(155000, Periksa::first()->biaya_periksa);
     }
 }

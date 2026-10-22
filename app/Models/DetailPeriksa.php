@@ -10,8 +10,22 @@ class DetailPeriksa extends Model
 
     protected $fillable = [
         'id_periksa',
-        'id_obat'
+        'id_obat',
+        'jumlah',
     ];
+
+    protected $casts = [
+        'jumlah' => 'integer',
+    ];
+
+    /**
+     * Subtotal baris ini: harga satuan obat dikali jumlah.
+     */
+    public function subtotal(): int
+    {
+        return (int) ($this->obat->harga ?? 0) * max(1, (int) $this->jumlah);
+    }
+
 
     public function periksa()
     {

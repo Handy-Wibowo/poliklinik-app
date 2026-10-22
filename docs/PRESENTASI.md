@@ -188,6 +188,20 @@ J: Skema awal tidak punya kolom `stok`, sedangkan soal mewajibkan kolom stok di 
 obat. Migrasi baru bersifat aditif (`default(0)`) sehingga data lama tetap aman dan
 riwayat migrasi tetap jujur.
 
+**T: Bagaimana dokter menuliskan jumlah obat yang diresepkan?**
+J: Setiap baris obat di form Periksa punya input **Jumlah** (minimal 1). Nilainya
+disimpan di `detail_periksa.jumlah` (migrasi `add_jumlah_to_detail_periksa_table`,
+default 1 agar baris lama tetap bermakna). Subtotal baris = `harga x jumlah` lewat
+`DetailPeriksa::subtotal()`, dan itu yang tampil di riwayat dokter, riwayat pasien,
+serta rincian tagihan.
+
+**T: Kalau klien mengubah angka biaya lewat devtools, tagihan bisa dipalsukan?**
+J: Tidak. Form tidak lagi mengirim `biaya_periksa`; server yang menghitung
+`subtotal obat + Rp 150.000` dari harga di database. Ada tes
+`test_forged_biaya_periksa_from_client_is_ignored` yang mengirim `biaya_periksa = 1`
+dan memastikan tagihan tetap Rp 155.000. Payload `obat_json` juga divalidasi: id obat
+harus ada di tabel `obat`, jumlah minimal 1, dan id ganda digabung jumlahnya.
+
 **T: Bagaimana nomor antrian dijamin tidak kembar?**
 J: Di `PoliController@submit`, nomor dihitung di dalam `DB::transaction` dengan
 `lockForUpdate()` lalu `MAX(no_antrian) + 1`. `MAX+1` mencegah **duplikat**; cara lama

@@ -200,7 +200,7 @@ class PeriksaPasienViewTest extends TestCase
         // Label form sesuai panduan
         $response->assertSee('Pilih Obat');
         $response->assertSee('Obat Terpilih');
-        $response->assertSee('Total Harga');
+        $response->assertSee('Subtotal Obat');
         $response->assertSee('Catatan');
         $response->assertSee('Simpan');
         $response->assertSee('Batal');
@@ -210,15 +210,17 @@ class PeriksaPasienViewTest extends TestCase
         $response->assertSee('Paracetamol');
         $response->assertSee('data-harga="5000"', false);
 
-        // Field yang dibutuhkan store()
+        // Field yang dibutuhkan store(): biaya dihitung server, jadi tidak ada
+        // lagi input biaya_periksa dari klien.
         $response->assertSee('name="obat_json"', false);
-        $response->assertSee('name="biaya_periksa"', false);
+        $response->assertDontSee('name="biaya_periksa"', false);
         $response->assertSee('name="id_daftar_poli"', false);
         $response->assertSee('name="catatan"', false);
         $response->assertSee('value="'.$daftar->id.'"', false);
 
-        // Script penghitung total ikut terkirim ke layout
+        // Script penghitung total + input jumlah ikut terkirim ke layout
         $response->assertSee('totalHarga', false);
+        $response->assertSee('data-jumlah-id', false);
     }
 
     public function test_create_page_lists_every_obat_from_database(): void

@@ -102,8 +102,8 @@ dulu, lengkap dengan tombol **Detail** untuk pendaftaran yang sudah diperiksa.
 4. Bila sudah diperiksa, muncul tombol **Detail**; bila belum, tertulis
    "Belum diperiksa".
 5. Halaman detail menampilkan **Informasi Pendaftaran**, **Catatan Dokter**,
-   **Obat yang Diresepkan** (nama, kemasan, harga), dan **Total Biaya Periksa**
-   beserta rincian biaya jasa Rp 150.000 + harga obat.
+   **Obat yang Diresepkan** (nama, kemasan, jumlah, harga, subtotal), dan
+   **Total Biaya Periksa** beserta rincian biaya jasa Rp 150.000 + harga obat.
 
 ### Batasan teknis
 - Relasi di-eager-load (`jadwalPeriksa.dokter.poli`, `periksas`), sehingga jumlah query
@@ -113,6 +113,8 @@ dulu, lengkap dengan tombol **Detail** untuk pendaftaran yang sudah diperiksa.
 - Daftar dipaginasi 15 baris per halaman.
 - Tabel riwayat sengaja **hanya** menampilkan kolom yang diminta soal; `keluhan`
   tidak ditampilkan di daftar (hanya di halaman detail).
+- Jumlah obat disimpan pada `detail_periksa.jumlah` (default 1), dan subtotal baris
+  dihitung `harga x jumlah` lewat `DetailPeriksa::subtotal()`.
 
 ### Berkas utama
 `app/Http/Controllers/Pasien/RiwayatPendaftaranController.php`,
@@ -212,8 +214,9 @@ melihat daftar tagihan yang menunggu verifikasi, membuka bukti, lalu menandainya
 ### Cara pakai
 **Pasien**
 1. Login → menu sidebar **Pembayaran**.
-2. Setiap kartu tagihan menampilkan tanggal, poli, dokter, rincian obat, total biaya,
-   dan status (**Belum Bayar** / **Menunggu Verifikasi** / **Lunas**).
+2. Setiap kartu tagihan menampilkan tanggal, poli, dokter, rincian obat (nama, jumlah,
+   subtotal), total biaya, dan status (**Belum Bayar** / **Menunggu Verifikasi** /
+   **Lunas**).
 3. Pilih berkas gambar (JPG/PNG, maks 2 MB) → **Kirim Bukti**. Status berubah menjadi
    **Menunggu Verifikasi**.
 

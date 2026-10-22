@@ -6,7 +6,7 @@
         $poli = $dokter?->poli;
         $periksa = $riwayat->periksas->first();
         $totalObat = $periksa
-            ? $periksa->detailPeriksas->sum(fn ($d) => (int) ($d->obat->harga ?? 0))
+            ? $periksa->detailPeriksas->sum(fn ($d) => $d->subtotal())
             : 0;
     @endphp
 
@@ -88,7 +88,9 @@
                                 <th class="px-6 py-3 text-left font-semibold">No</th>
                                 <th class="px-6 py-3 text-left font-semibold">Nama Obat</th>
                                 <th class="px-6 py-3 text-left font-semibold">Kemasan</th>
+                                <th class="px-6 py-3 text-center font-semibold">Jumlah</th>
                                 <th class="px-6 py-3 text-right font-semibold">Harga</th>
+                                <th class="px-6 py-3 text-right font-semibold">Subtotal</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -97,13 +99,17 @@
                                     <td class="px-6 py-3 text-slate-500">{{ $i + 1 }}</td>
                                     <td class="px-6 py-3 text-slate-800">{{ $detail->obat->nama_obat ?? '-' }}</td>
                                     <td class="px-6 py-3 text-slate-600">{{ $detail->obat->kemasan ?? '-' }}</td>
+                                    <td class="px-6 py-3 text-center text-slate-600">{{ $detail->jumlah }}</td>
                                     <td class="px-6 py-3 text-right text-slate-600">
                                         Rp {{ number_format((int) ($detail->obat->harga ?? 0), 0, ',', '.') }}
+                                    </td>
+                                    <td class="px-6 py-3 text-right text-slate-700 font-semibold">
+                                        Rp {{ number_format($detail->subtotal(), 0, ',', '.') }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-6 py-8 text-center text-slate-500">
+                                    <td colspan="6" class="px-6 py-8 text-center text-slate-500">
                                         Tidak ada obat yang diresepkan.
                                     </td>
                                 </tr>

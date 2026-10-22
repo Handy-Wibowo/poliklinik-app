@@ -63,9 +63,12 @@
                     <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Obat yang Diresepkan</div>
                     <ul class="text-sm text-slate-600 space-y-1">
                         @foreach($tagihan->detailPeriksas as $detail)
-                        <li class="flex justify-between">
-                            <span>{{ $detail->obat->nama_obat ?? '-' }}</span>
-                            <span>Rp {{ number_format($detail->obat->harga ?? 0, 0, ',', '.') }}</span>
+                        <li class="flex justify-between gap-3">
+                            <span>
+                                {{ $detail->obat->nama_obat ?? '-' }}
+                                <span class="text-xs text-slate-400">x {{ $detail->jumlah }}</span>
+                            </span>
+                            <span>Rp {{ number_format($detail->subtotal(), 0, ',', '.') }}</span>
                         </li>
                         @endforeach
                     </ul>
