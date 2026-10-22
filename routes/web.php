@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AdminPoliController;
 use App\Http\Controllers\Admin\DokterController;
+use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\ObatController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
@@ -30,6 +31,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+
+    // Export dideklarasikan SEBELUM route resource supaya tidak tertelan
+    // wildcard seperti admin/dokter/{dokter}.
+    Route::get('/export/dokter', [ExportController::class, 'dokter'])->name('admin.export.dokter');
+    Route::get('/export/pasien', [ExportController::class, 'pasien'])->name('admin.export.pasien');
+    Route::get('/export/obat', [ExportController::class, 'obat'])->name('admin.export.obat');
 
     Route::resource('polis', AdminPoliController::class)->except('show');
     Route::resource('dokter', DokterController::class);
