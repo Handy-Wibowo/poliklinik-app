@@ -11,6 +11,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             DemoSeeder::class,
+            // Dijalankan terakhir supaya akun dokter/pasien yang sudah ada
+            // (firstOrCreate tidak menimpa) tetap punya password seragam.
+            SeragamkanPasswordSeeder::class,
         ]);
     }
 }

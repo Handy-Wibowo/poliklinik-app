@@ -80,6 +80,12 @@ Buka <http://127.0.0.1:8000>.
 | Admin | `admin@gmail.com` | `admin` |
 | Dokter | `dokter@gmail.com` | `dokter` |
 | Pasien | `pasien@gmail.com` | `pasien` |
+| Dokter demo | `dokter1@demo.local` … `dokter6@demo.local` | `dokter` |
+| Pasien demo | `pasien1@demo.local` … `pasien20@demo.local` | `pasien` |
+
+Password seluruh akun **seragam per role** (dokter -> `dokter`, pasien ->
+`pasien`), diterapkan oleh `SeragamkanPasswordSeeder` yang dipanggil terakhir
+oleh `DatabaseSeeder`. Akun admin tidak ikut diubah.
 
 Seluruh data adalah **data sintetis** hasil `DemoSeeder`, bukan data pasien nyata.
 

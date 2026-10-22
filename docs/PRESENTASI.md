@@ -30,6 +30,12 @@ Buka tab browser yang sudah siap (jangan mengetik URL saat presentasi):
 | 3 | `http://127.0.0.1:8000/admin/dashboard` | `admin@gmail.com` / `admin` |
 | 4 | Editor: `app/Events/AntrianDiperbarui.php` | — |
 
+Password akun demo seragam per role, jadi tidak perlu menghafal: **semua akun
+dokter memakai `dokter`** (`dokter1@demo.local` … `dokter6@demo.local`) dan
+**semua akun pasien memakai `pasien`** (`pasien1@demo.local` …
+`pasien20@demo.local`). Kalau perlu akun dengan antrian aktif, pakai
+`pasien11@demo.local` / `pasien`.
+
 Siapkan juga berkas gambar kecil (JPG/PNG) untuk diunggah sebagai bukti pembayaran.
 
 ---

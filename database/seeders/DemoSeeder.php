@@ -27,8 +27,10 @@ use Illuminate\Support\Str;
  */
 class DemoSeeder extends Seeder
 {
-    /** Password akun demo yang dibuat seeder ini. */
-    private const PASSWORD = 'password';
+    /** Password akun demo, seragam per role agar mudah dipakai saat demo. */
+    private const PASSWORD_DOKTER = 'dokter';
+
+    private const PASSWORD_PASIEN = 'pasien';
 
     public function run(): void
     {
@@ -120,7 +122,7 @@ class DemoSeeder extends Seeder
                     'no_hp' => '0812'.str_pad((string) ($i + 1), 8, '0', STR_PAD_LEFT),
                     'role' => 'dokter',
                     'id_poli' => $polis[$poli]->id,
-                    'password' => Hash::make(self::PASSWORD),
+                    'password' => Hash::make(self::PASSWORD_DOKTER),
                 ]
             );
         }
@@ -152,7 +154,7 @@ class DemoSeeder extends Seeder
                     'no_hp' => '0856'.str_pad((string) ($i + 1), 8, '0', STR_PAD_LEFT),
                     'no_rm' => '202610-'.str_pad((string) ($i + 101), 3, '0', STR_PAD_LEFT),
                     'role' => 'pasien',
-                    'password' => Hash::make(self::PASSWORD),
+                    'password' => Hash::make(self::PASSWORD_PASIEN),
                 ]
             );
         }

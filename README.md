@@ -108,8 +108,14 @@ Ini desain *progressive enhancement* yang disengaja (lihat bagian 7).
 | Admin | `admin@gmail.com` | `admin` |
 | Dokter | `dokter@gmail.com` | `dokter` |
 | Pasien | `pasien@gmail.com` | `pasien` |
-| Dokter demo | `dokter1@demo.local` … `dokter6@demo.local` | `password` |
-| Pasien demo | `pasien1@demo.local` … `pasien20@demo.local` | `password` |
+| Dokter demo | `dokter1@demo.local` … `dokter6@demo.local` | `dokter` |
+| Pasien demo | `pasien1@demo.local` … `pasien20@demo.local` | `pasien` |
+
+Password seluruh akun **seragam per role**: semua akun ber-role dokter memakai
+`dokter`, semua akun ber-role pasien memakai `pasien`. Aturan itu diterapkan
+oleh `SeragamkanPasswordSeeder` (dipanggil terakhir oleh `DatabaseSeeder`), jadi
+`php artisan db:seed` selalu menyisakan keadaan yang sama. Akun admin tidak
+disentuh oleh seeder tersebut.
 
 Seluruh akun di atas adalah **data sintetis** untuk demonstrasi, bukan data pasien
 nyata.
