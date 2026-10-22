@@ -32,17 +32,28 @@
 
             <div class="main-scroll">
 
-                @if(session('success'))
-                <div class="alert alert-success mb-4 rounded-xl shadow-sm">
-                    <i class="fas fa-check-circle"></i>
-                    <span>{{ session('success') }}</span>
+                @php
+                    // Controller lama memakai `success`/`error`, sebagian memakai
+                    // `message` + `type`. Keduanya diterima supaya tidak ada pesan
+                    // yang hilang tanpa perlu mengubah controller tersebut.
+                    $flashPesan = session('success') ?? session('message');
+                    $flashTipe = session('success')
+                        ? 'success'
+                        : (session('error') ? 'error' : (session('type') ?? 'success'));
+                    $flashError = session('error');
+                @endphp
+
+                @if($flashPesan)
+                <div class="alert alert-{{ $flashTipe === 'error' ? 'error' : 'success' }} mb-4 rounded-xl shadow-sm">
+                    <i class="fas {{ $flashTipe === 'error' ? 'fa-circle-xmark' : 'fa-check-circle' }}"></i>
+                    <span>{{ $flashPesan }}</span>
                 </div>
                 @endif
 
-                @if(session('error'))
+                @if($flashError)
                 <div class="alert alert-error mb-4 rounded-xl shadow-sm">
                     <i class="fas fa-circle-xmark"></i>
-                    <span>{{ session('error') }}</span>
+                    <span>{{ $flashError }}</span>
                 </div>
                 @endif
 
