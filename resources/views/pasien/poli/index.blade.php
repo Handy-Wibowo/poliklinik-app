@@ -52,7 +52,7 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1">
                             Pilih Poli <span class="text-red-500">*</span>
                         </label>
-                        <select name="id_poli" required
+                        <select name="id_poli" id="pilihPoli" required
                             class="w-full px-4 py-2 border-2 rounded-lg p-2 bg-white
                                       focus:border-primary focus:outline-none
                                       @error('id_poli') border-red-500 @enderror">
@@ -73,17 +73,23 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1">
                             Pilih Jadwal Periksa <span class="text-red-500">*</span>
                         </label>
-                        <select name="id_jadwal" required
+                        <select name="id_jadwal" id="pilihJadwal" required disabled
                             class="w-full px-4 py-2 border-2 rounded-lg p-2 bg-white
+                                      disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
                                       focus:border-primary focus:outline-none
                                       @error('id_jadwal') border-red-500 @enderror">
-                            <option value="" disabled {{ old('id_jadwal') ? '' : 'selected' }}>-- Pilih Jadwal --</option>
+                            <option value="" disabled {{ old('id_jadwal') ? '' : 'selected' }}>-- Pilih Poli dahulu --</option>
                             @foreach($jadwals as $jadwal)
-                            <option value="{{ $jadwal->id }}" {{ old('id_jadwal') == $jadwal->id ? 'selected' : '' }}>
-                                {{ $jadwal->dokter->nama }} — {{ $jadwal->hari }}, {{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }} ({{ $jadwal->dokter->poli->nama_poli ?? '-' }})
+                            <option value="{{ $jadwal->id }}"
+                                data-poli="{{ $jadwal->dokter->id_poli }}"
+                                {{ old('id_jadwal') == $jadwal->id ? 'selected' : '' }}>
+                                {{ $jadwal->dokter->nama }} — {{ $jadwal->hari }}, {{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }}
                             </option>
                             @endforeach
                         </select>
+                        <p id="infoJadwal" class="text-xs text-slate-500 mt-1">
+                            Pilih poli terlebih dahulu untuk melihat jadwal dokter yang bertugas.
+                        </p>
                         @error('id_jadwal')
                         <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
@@ -121,5 +127,65 @@
 
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        // Jadwal hanya boleh berisi dokter yang bertugas di poli terpilih.
+        // Server tetap memvalidasi pasangan poli/jadwal; ini hanya lapisan UI.
+        (function () {
+            const pilihPoli = document.getElementById('pilihPoli');
+            const pilihJadwal = document.getElementById('pilihJadwal');
+            const infoJadwal = document.getElementById('infoJadwal');
+
+            if (!pilihPoli || !pilihJadwal) {
+                return;
+            }
+
+            // Simpan semua opsi jadwal sekali, supaya bisa disaring berulang.
+            const semuaOpsi = Array.from(pilihJadwal.querySelectorAll('option[data-poli]'));
+
+            function saring(poliId) {
+                let jumlah = 0;
+
+                semuaOpsi.forEach(function (opsi) {
+                    const cocok = poliId !== '' && opsi.dataset.poli === poliId;
+
+                    opsi.hidden = !cocok;
+                    opsi.disabled = !cocok;
+
+                    if (cocok) {
+                        jumlah++;
+                    }
+                });
+
+                if (poliId === '') {
+                    pilihJadwal.disabled = true;
+                    pilihJadwal.value = '';
+                    infoJadwal.textContent = 'Pilih poli terlebih dahulu untuk melihat jadwal dokter yang bertugas.';
+                    return;
+                }
+
+                pilihJadwal.disabled = false;
+
+                // Buang pilihan lama yang kini tersembunyi.
+                if (pilihJadwal.selectedOptions.length > 0 && pilihJadwal.selectedOptions[0].hidden) {
+                    pilihJadwal.value = '';
+                }
+
+                infoJadwal.textContent = jumlah > 0
+                    ? jumlah + ' jadwal tersedia untuk poli ini.'
+                    : 'Belum ada jadwal untuk poli ini.';
+            }
+
+            pilihPoli.addEventListener('change', function () {
+                pilihJadwal.value = '';
+                saring(this.value);
+            });
+
+            // Jalankan sekali saat halaman dimuat (mis. setelah validasi gagal).
+            saring(pilihPoli.value);
+        })();
+    </script>
+    @endpush
 
 </x-layouts.app>

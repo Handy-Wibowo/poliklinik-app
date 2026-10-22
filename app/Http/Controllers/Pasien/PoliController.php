@@ -33,6 +33,19 @@ class PoliController extends Controller
             'keluhan' => 'nullable|string',
         ]);
 
+        // Jadwal yang dipilih harus milik dokter yang bertugas di poli terpilih.
+        // Tanpa ini, pasien bisa mendaftar ke Poli Anak dengan jadwal dokter Poli Gigi.
+        $jadwal = JadwalPeriksa::with('dokter')->findOrFail($request->id_jadwal);
+
+        if ((int) $jadwal->dokter?->id_poli !== (int) $request->id_poli) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors([
+                    'id_jadwal' => 'Jadwal yang dipilih bukan milik dokter pada poli tersebut.',
+                ]);
+        }
+
         $pasienId = Auth::id();
 
         // Aturan PDF §C.1: pasien tidak boleh punya dua pendaftaran aktif
