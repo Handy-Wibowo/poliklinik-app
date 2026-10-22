@@ -31,18 +31,30 @@
                         <i class="fas fa-circle-info mr-2"></i>
                         Status: {{ $antrianAktif->status === \App\Models\DaftarPoli::STATUS_DIPERIKSA ? 'Sedang diperiksa' : 'Menunggu dipanggil' }}
                     </p>
+                    @if ($antrianAktif->status === \App\Models\DaftarPoli::STATUS_MENUNGGU)
+                        <p class="text-sm text-white/70 mt-1">
+                            <i class="fas fa-users mr-2"></i>
+                            @if (($sisaAntrian ?? 0) === 0)
+                                Anda berikutnya dipanggil.
+                            @else
+                                Masih ada {{ $sisaAntrian }} nomor sebelum Anda.
+                            @endif
+                        </p>
+                    @endif
                 </div>
 
                 <div class="flex gap-4">
                     <div class="text-center bg-white/10 rounded-xl px-5 py-4 min-w-[110px]">
-                        <p class="text-xs text-white/60 mb-1">Nomor Anda</p>
+                        <p class="text-xs text-white/60 mb-1">Nomor Antrian Anda</p>
                         <p class="text-3xl font-bold">{{ $nomorSaya }}</p>
+                        <p class="text-[10px] text-white/50 mt-1">nomor</p>
                     </div>
                     <div class="text-center bg-white/10 rounded-xl px-5 py-4 min-w-[110px]">
-                        <p class="text-xs text-white/60 mb-1">Sedang Dilayani</p>
+                        <p class="text-xs text-white/60 mb-1">Nomor Dipanggil</p>
                         <p class="text-3xl font-bold" data-jadwal-id="{{ $jadwalAktif?->id }}">
                             {{ $nomorSekarang ?? '-' }}
                         </p>
+                        <p class="text-[10px] text-white/50 mt-1">nomor</p>
                     </div>
                 </div>
             </div>
@@ -67,7 +79,7 @@
         <div class="px-6 py-4 border-b border-slate-200">
             <h3 class="font-semibold text-slate-800">Jadwal Poliklinik</h3>
             <p class="text-sm text-slate-500 mt-0.5">
-                Nomor antrian yang sedang dilayani diperbarui otomatis.
+                Nomor antrian yang sedang dipanggil diperbarui otomatis.
             </p>
         </div>
 
@@ -80,7 +92,7 @@
                         <th class="px-6 py-3 text-left font-semibold">Dokter</th>
                         <th class="px-6 py-3 text-left font-semibold">Hari</th>
                         <th class="px-6 py-3 text-left font-semibold">Jam Periksa</th>
-                        <th class="px-6 py-3 text-left font-semibold">Sedang Dilayani</th>
+                        <th class="px-6 py-3 text-left font-semibold">Nomor Dipanggil</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">

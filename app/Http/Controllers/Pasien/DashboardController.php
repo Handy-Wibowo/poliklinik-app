@@ -36,10 +36,24 @@ class DashboardController extends Controller
 
         $nomorDilayani = $this->nomorDilayaniPerJadwal();
 
+        // Berapa nomor lagi sebelum giliran pasien. Dihitung dari nomor di depan
+        // yang BELUM SELESAI — termasuk yang sedang diperiksa, karena nomor itu
+        // juga harus rampung dulu. Bukan selisih nomor, supaya tetap benar bila
+        // ada nomor yang dihapus.
+        $sisaAntrian = null;
+
+        if ($antrianAktif) {
+            $sisaAntrian = DaftarPoli::where('id_jadwal', $antrianAktif->id_jadwal)
+                ->whereIn('status', [DaftarPoli::STATUS_MENUNGGU, DaftarPoli::STATUS_DIPERIKSA])
+                ->where('no_antrian', '<', $antrianAktif->no_antrian)
+                ->count();
+        }
+
         return view('pasien.dashboard', [
             'antrianAktif' => $antrianAktif,
             'jadwals' => $jadwals,
             'nomorDilayani' => $nomorDilayani,
+            'sisaAntrian' => $sisaAntrian,
         ]);
     }
 

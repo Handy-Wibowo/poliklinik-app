@@ -94,9 +94,9 @@ class PasienDashboardTest extends TestCase
         $response->assertSee('Senin');
         $response->assertSee('08:00');
         $response->assertSee('12:00');
-        // Nomor saya = 2, sedang dilayani = 1.
-        $response->assertSee('Nomor Anda');
-        $response->assertSee('Sedang Dilayani');
+        // Nomor saya = 2, nomor yang dipanggil = 1.
+        $response->assertSee('Nomor Antrian Anda');
+        $response->assertSee('Nomor Dipanggil');
     }
 
     public function test_banner_is_replaced_by_empty_message_when_no_active_queue(): void
@@ -124,7 +124,7 @@ class PasienDashboardTest extends TestCase
         $response = $this->actingAs($this->pasien)->get(route('pasien.dashboard'));
 
         $response->assertOk();
-        $response->assertSeeInOrder(['No', 'Poli', 'Dokter', 'Hari', 'Jam Periksa', 'Sedang Dilayani']);
+        $response->assertSeeInOrder(['No', 'Poli', 'Dokter', 'Hari', 'Jam Periksa', 'Nomor Dipanggil']);
     }
 
     public function test_schedule_table_shows_served_number_per_schedule(): void
