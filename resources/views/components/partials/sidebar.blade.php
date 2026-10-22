@@ -139,6 +139,15 @@
     </div>
 
 
+    {{-- ================= PROFIL (semua role) ================= --}}
+    <div class="px-3 pb-2">
+        <a href="{{ route('profile.edit') }}"
+            class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+            <i class="fas fa-user-gear w-4 text-center"></i>
+            Profil
+        </a>
+    </div>
+
     {{-- ================= LOGOUT ================= --}}
     <div class="p-4 border-t border-white/10">
         <form method="POST" action="/logout">
