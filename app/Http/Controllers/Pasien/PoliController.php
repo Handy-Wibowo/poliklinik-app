@@ -15,6 +15,17 @@ class PoliController extends Controller
     public function get()
     {
         $user = Auth::user();
+
+        // PDF §C.1: satu pasien hanya boleh punya satu pendaftaran aktif.
+        // Bila sudah ada, form pendaftaran ditutup dan diganti ringkasan
+        // antrian yang sedang berjalan, supaya pasien tidak mengisi form
+        // yang pasti akan ditolak saat submit.
+        $antrianAktif = DaftarPoli::with(['jadwalPeriksa.dokter.poli'])
+            ->where('id_pasien', $user->id)
+            ->whereIn('status', [DaftarPoli::STATUS_MENUNGGU, DaftarPoli::STATUS_DIPERIKSA])
+            ->orderByDesc('id')
+            ->first();
+
         $polis = Poli::all();
         $jadwal = JadwalPeriksa::with('dokter', 'dokter.poli')->get();
 
@@ -22,6 +33,7 @@ class PoliController extends Controller
             'user' => $user,
             'polis' => $polis,
             'jadwals' => $jadwal,
+            'antrianAktif' => $antrianAktif,
         ]);
     }
 

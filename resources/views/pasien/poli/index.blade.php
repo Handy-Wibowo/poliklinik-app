@@ -28,6 +28,84 @@
     </div>
 
     {{-- Card --}}
+    @if ($antrianAktif)
+        @php
+            $jadwalAktif = $antrianAktif->jadwalPeriksa;
+            $dokterAktif = $jadwalAktif?->dokter;
+            $poliAktif = $dokterAktif?->poli;
+        @endphp
+
+        {{-- Sudah punya pendaftaran aktif: form ditutup, tampilkan ringkasan. --}}
+        <div class="card bg-base-100 shadow-md rounded-2xl border border-amber-300">
+            <div class="card-body p-8">
+
+                <div class="flex items-start gap-4">
+                    <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-amber-100 text-amber-600 shrink-0">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold text-slate-800">
+                            Anda masih punya pendaftaran yang berjalan
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Satu pasien hanya boleh memiliki satu pendaftaran aktif. Selesaikan
+                            pemeriksaan ini dulu sebelum mendaftar ke poli lain.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Poli &amp; Dokter</p>
+                        <p class="font-semibold text-slate-800">{{ $poliAktif->nama_poli ?? '-' }}</p>
+                        <p class="text-sm text-slate-600">{{ $dokterAktif->nama ?? '-' }}</p>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Jadwal</p>
+                        <p class="font-semibold text-slate-800">{{ $jadwalAktif->hari ?? '-' }}</p>
+                        <p class="text-sm text-slate-600">
+                            {{ $jadwalAktif ? substr((string) $jadwalAktif->jam_mulai, 0, 5) : '-' }}
+                            &ndash;
+                            {{ $jadwalAktif ? substr((string) $jadwalAktif->jam_selesai, 0, 5) : '-' }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Nomor Antrian Anda</p>
+                        <p class="text-2xl font-bold text-[#2d4499]">{{ $antrianAktif->no_antrian }}</p>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Status</p>
+                        <p class="font-semibold text-slate-800">
+                            {{ $antrianAktif->status === \App\Models\DaftarPoli::STATUS_DIPERIKSA ? 'Sedang diperiksa' : 'Menunggu dipanggil' }}
+                        </p>
+                        @if ($antrianAktif->keluhan)
+                            <p class="text-sm text-slate-600 mt-1">Keluhan: {{ $antrianAktif->keluhan }}</p>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 mt-6">
+                    <a href="{{ route('pasien.dashboard') }}"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#2d4499] hover:bg-[#1e2d6b]
+                               text-white text-sm font-semibold rounded-xl transition">
+                        <i class="fas fa-gauge-high text-xs"></i>
+                        Lihat Dashboard
+                    </a>
+                    <a href="{{ route('riwayat-pendaftaran.index') }}"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200
+                               text-slate-700 text-sm font-semibold rounded-xl transition">
+                        <i class="fas fa-clock-rotate-left text-xs"></i>
+                        Riwayat Pendaftaran
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    @else
     <div class="card bg-base-100 shadow-md rounded-2xl border border-slate-200">
         <div class="card-body p-8">
 
@@ -127,6 +205,7 @@
 
         </div>
     </div>
+    @endif
 
     @push('scripts')
     <script>
