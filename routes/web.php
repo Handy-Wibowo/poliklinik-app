@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\ObatController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
+use App\Http\Controllers\Dokter\ExportController as DokterExportController;
 use App\Http\Controllers\Pasien\PoliController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
@@ -48,6 +49,14 @@ Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () 
     Route::get('/dashboard', function () {
         return view('dokter.dashboard');
     })->name('dokter.dashboard');
+
+    // Export dokter juga harus berada sebelum resource supaya tidak tertelan
+    // wildcard jadwal-periksa/{jadwal_periksa}.
+    Route::get('/export/jadwal-periksa', [DokterExportController::class, 'jadwalPeriksa'])
+        ->name('dokter.export.jadwal-periksa');
+    Route::get('/export/riwayat-pasien', [DokterExportController::class, 'riwayatPasien'])
+        ->name('dokter.export.riwayat-pasien');
+
     Route::resource('jadwal-periksa', JadwalPeriksaController::class)->except('show');
         Route::get('/periksa-pasien', [PeriksaPasienController::class, 'index'])
         ->name('periksa-pasien.index');

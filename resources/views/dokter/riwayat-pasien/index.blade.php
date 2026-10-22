@@ -5,6 +5,8 @@
         <h2 class="text-2xl font-bold text-slate-800">
             Riwayat Pasien
         </h2>
+
+        <x-tombol-export :route="route('dokter.export.riwayat-pasien')" />
     </div>
 
     {{-- Card --}}
