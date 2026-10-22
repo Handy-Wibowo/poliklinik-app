@@ -8,6 +8,7 @@ use App\Models\JadwalPeriksa;
 use App\Models\Poli;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PoliController extends Controller
 {
@@ -32,18 +33,50 @@ class PoliController extends Controller
             'keluhan' => 'nullable|string',
         ]);
 
-        $jumlahSudahDaftar = DaftarPoli::where('id_jadwal', $request->id_jadwal)->count();
+        $pasienId = Auth::id();
+
+        // Aturan PDF §C.1: pasien tidak boleh punya dua pendaftaran aktif
+        // sekaligus. Aktif = masih menunggu atau sedang diperiksa.
+        $sudahAktif = DaftarPoli::where('id_pasien', $pasienId)
+            ->whereIn('status', [DaftarPoli::STATUS_MENUNGGU, DaftarPoli::STATUS_DIPERIKSA])
+            ->exists();
+
+        if ($sudahAktif) {
+            return redirect()
+                ->back()
+                ->with('message', 'Anda masih memiliki pendaftaran yang belum selesai.')
+                ->with('type', 'error');
+        }
 
         DaftarPoli::create([
-            'id_pasien' => Auth::id(),
+            'id_pasien' => $pasienId,
             'id_jadwal' => $request->id_jadwal,
             'keluhan' => $request->keluhan,
-            'no_antrian' => $jumlahSudahDaftar + 1,
+            'no_antrian' => $this->nomorAntrianBerikutnya((int) $request->id_jadwal),
+            'status' => DaftarPoli::STATUS_MENUNGGU,
         ]);
 
         return redirect()
             ->back()
             ->with('message', 'Berhasil Mendaftar ke Poli')
             ->with('type', 'success');
+    }
+
+    /**
+     * Nomor antrian berikutnya untuk satu jadwal.
+     *
+     * Memakai MAX(no_antrian)+1 di dalam transaksi dengan lock, bukan count(),
+     * supaya dua pendaftar bersamaan tidak mendapat nomor yang sama dan nomor
+     * tidak dipakai ulang setelah ada baris yang dihapus.
+     */
+    private function nomorAntrianBerikutnya(int $idJadwal): int
+    {
+        return DB::transaction(function () use ($idJadwal) {
+            $terakhir = DaftarPoli::where('id_jadwal', $idJadwal)
+                ->lockForUpdate()
+                ->max('no_antrian');
+
+            return (int) $terakhir + 1;
+        });
     }
 }

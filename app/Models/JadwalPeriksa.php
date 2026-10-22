@@ -26,6 +26,23 @@ class JadwalPeriksa extends Model
     }
 
     /**
+     * Nomor antrian yang sedang dilayani pada jadwal ini.
+     *
+     * Diturunkan dari data pendaftaran: nomor terbesar yang statusnya sudah
+     * dipanggil (diperiksa/selesai). Null berarti belum ada yang dilayani.
+     * Karena memakai MAX, nilainya tidak pernah mundur walaupun status
+     * berubah dari diperiksa menjadi selesai.
+     */
+    public function nomorDilayani(): ?int
+    {
+        $nomor = $this->daftarPolis()
+            ->whereIn('status', [DaftarPoli::STATUS_DIPERIKSA, DaftarPoli::STATUS_SELESAI])
+            ->max('no_antrian');
+
+        return $nomor === null ? null : (int) $nomor;
+    }
+
+    /**
      * Apakah hari ini sama dengan hari jadwal?
      */
     public function hariIni(): bool

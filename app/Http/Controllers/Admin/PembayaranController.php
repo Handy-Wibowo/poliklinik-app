@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Pasien\PembayaranController as PembayaranPasienController;
+use App\Models\DaftarPoli;
 use App\Models\Periksa;
 use App\Notifications\PembayaranLunas;
 use Illuminate\Http\RedirectResponse;
@@ -71,6 +72,10 @@ class PembayaranController extends Controller
             'diverifikasi_pada' => now(),
             'diverifikasi_oleh' => Auth::id(),
         ]);
+
+        // Pembayaran lunas menutup kunjungan: pendaftaran menjadi selesai
+        // sehingga pasien boleh mendaftar lagi.
+        $periksa->daftarPoli?->update(['status' => DaftarPoli::STATUS_SELESAI]);
 
         // Satu kejadian verifikasi = tepat satu notifikasi untuk pasien.
         $pasien = $periksa->daftarPoli?->pasien;

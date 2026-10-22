@@ -9,6 +9,7 @@ use App\Models\Obat;
 use App\Models\Periksa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PeriksaPasienController extends Controller
 {
@@ -54,21 +55,29 @@ class PeriksaPasienController extends Controller
 
         $obatIds = json_decode($request->obat_json, true);
 
-        $periksa = Periksa::create([
-            'id_daftar_poli' => $daftarPoli->id,
-            'tgl_periksa' => now(),
-            'catatan' => $request->catatan,
-            'biaya_periksa' => $request->biaya_periksa + 150000,
-        ]);
+        $periksa = DB::transaction(function () use ($daftarPoli, $request, $obatIds) {
+            $periksa = Periksa::create([
+                'id_daftar_poli' => $daftarPoli->id,
+                'tgl_periksa' => now(),
+                'catatan' => $request->catatan,
+                'biaya_periksa' => $request->biaya_periksa + 150000,
+            ]);
 
-        if (is_array($obatIds)) {
-            foreach ($obatIds as $idObat) {
-                DetailPeriksa::create([
-                    'id_periksa' => $periksa->id,
-                    'id_obat' => $idObat,
-                ]);
+            if (is_array($obatIds)) {
+                foreach ($obatIds as $idObat) {
+                    DetailPeriksa::create([
+                        'id_periksa' => $periksa->id,
+                        'id_obat' => $idObat,
+                    ]);
+                }
             }
-        }
+
+            // Pasien sudah dipanggil dan diperiksa: nomor antrian ini menjadi
+            // nomor yang sedang dilayani pada jadwal tersebut.
+            $daftarPoli->update(['status' => DaftarPoli::STATUS_DIPERIKSA]);
+
+            return $periksa;
+        });
 
         return redirect()
             ->route('periksa-pasien.index')
