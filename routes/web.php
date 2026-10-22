@@ -13,6 +13,7 @@ use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\ExportController as DokterExportController;
 use App\Http\Controllers\Pasien\PoliController;
 use App\Http\Controllers\Pasien\DashboardController as DashboardPasienController;
+use App\Http\Controllers\Pasien\RiwayatPendaftaranController;
 use App\Http\Controllers\Pasien\PembayaranController as PasienPembayaranController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
@@ -96,4 +97,10 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
     Route::get('/pembayaran', [PasienPembayaranController::class, 'index'])->name('pembayaran.index');
     Route::post('/pembayaran/{periksa}/bukti', [PasienPembayaranController::class, 'upload'])
         ->name('pembayaran.upload');
+
+    // Riwayat pendaftaran poli (fitur 3).
+    Route::get('/riwayat-pendaftaran', [RiwayatPendaftaranController::class, 'index'])
+        ->name('riwayat-pendaftaran.index');
+    Route::get('/riwayat-pendaftaran/{id}', [RiwayatPendaftaranController::class, 'show'])
+        ->name('riwayat-pendaftaran.show');
 });

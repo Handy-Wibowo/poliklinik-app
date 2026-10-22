@@ -103,6 +103,11 @@
                 <i class="fas fa-clipboard-list w-4 text-center"></i>
                 Pendaftaran Periksa
             </a>
+            <a href="{{ route('riwayat-pendaftaran.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('riwayat-pendaftaran.*') ? $active : $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Pendaftaran
+            </a>
             <a href="{{ route('pembayaran.index') }}"
                 class="{{ $baseLink }} {{ request()->routeIs('pembayaran.*') ? $active : $inactive }}">
                 <i class="fas fa-receipt w-4 text-center"></i>
