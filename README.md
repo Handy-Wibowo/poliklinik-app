@@ -1,59 +1,226 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Poliklinik App
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi manajemen poliklinik berbasis **Laravel 12.69.2** dengan tiga peran pengguna
+(**Admin**, **Dokter**, **Pasien**). Repositori ini adalah hasil pengerjaan tugas
+*Fast Track Web Developer* — delapan fitur dinilai yang mencakup dashboard antrian
+real-time, notifikasi, riwayat pendaftaran, export Excel, bukti pembayaran, dan ganti
+password.
 
-## About Laravel
+> **Status pengerjaan:** seluruh delapan fitur sudah diimplementasikan dan diuji.
+> Rincian per fitur ada di [docs/FITUR.md](docs/FITUR.md), bahan presentasi di
+> [docs/PRESENTASI.md](docs/PRESENTASI.md), dan ringkasan untuk pengumpulan LMS di
+> [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Kebutuhan Lingkungan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Komponen | Versi yang dipakai | Keterangan |
+| --- | --- | --- |
+| PHP | **8.4.27** (ZTS, x64) | Minimal 8.2. Proyek diuji pada XAMPP Windows. |
+| Laravel | **12.69.2** | Lihat catatan versi di bagian 8. |
+| Composer | 2.8.6 | Untuk `composer install`. |
+| Node.js | 26.7.0 / npm 12.0.2 | Untuk build aset (Vite + Tailwind v4). |
+| MySQL / MariaDB | MariaDB **10.4.32** | Database utama `poliklinik_db`. |
+| Ekstensi PHP wajib | `zip`, `intl`, `gd`, `mbstring`, `fileinfo`, `pdo_mysql`, `openssl`, `dom`, `xmlwriter`, `simplexml`, `curl` | `zip` **wajib** untuk export Excel (PhpSpreadsheet). |
 
-## Learning Laravel
+Ekstensi `sockets`, `pcntl`, dan `posix` **tidak diperlukan**. Laravel Reverb berjalan
+di atas `stream_socket_server` / `stream_select` yang selalu tersedia di PHP Windows.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Instalasi
 
-## Laravel Sponsors
+```bash
+# 1. Dependensi PHP
+composer install
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 2. Dependensi frontend
+npm install
 
-### Premium Partners
+# 3. Konfigurasi environment
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# 4. Sesuaikan kredensial database di .env
+#    DB_CONNECTION=mysql
+#    DB_HOST=127.0.0.1
+#    DB_PORT=3306
+#    DB_DATABASE=poliklinik_db
+#    DB_USERNAME=root
+#    DB_PASSWORD=
 
-## Contributing
+# 5. Skema + data demo
+php artisan migrate
+php artisan db:seed
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 6. Build aset
+npm run build
+```
 
-## Code of Conduct
+`.env.example` **tidak memuat rahasia apa pun** — `APP_KEY` kosong, `DB_PASSWORD`
+kosong, dan seluruh kredensial harus diisi sendiri. Berkas `.env` asli tidak pernah
+di-commit (sudah ada di `.gitignore`).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 3. Menjalankan Aplikasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Aplikasi memerlukan **tiga proses** yang berjalan bersamaan saat demonstrasi:
 
-## License
+```bash
+# Terminal 1 — web server
+php artisan serve
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Terminal 2 — WebSocket server untuk antrian real-time (fitur 4)
+php artisan reverb:start --host=127.0.0.1 --port=8080
+
+# Terminal 3 (opsional) — auto-reload aset saat mengembangkan tampilan
+npm run dev
+```
+
+Buka <http://127.0.0.1:8000>.
+
+Tanpa Terminal 2 aplikasi **tetap berfungsi**: nomor antrian yang sedang dilayani
+sudah dirender di server, hanya pembaruan otomatis tanpa reload yang tidak aktif.
+Ini desain *progressive enhancement* yang disengaja (lihat bagian 7).
+
+### Data demo
+
+`php artisan db:seed` menjalankan `UserSeeder` lalu `DemoSeeder`. Seeder demo
+**idempoten** — boleh dijalankan berulang tanpa menggandakan data.
+
+| Tabel | Jumlah baris |
+| --- | --- |
+| `poli` | 6 |
+| `users` | 31 (3 akun uji + 6 dokter demo + 20 pasien demo + 2 admin) |
+| `jadwal_periksa` | 14 |
+| `obat` | 16 |
+| `daftar_poli` | 54 |
+| `periksa` | 42 |
+| `detail_periksa` | 82 |
+| `notifications` | 8 |
+
+### Akun untuk demonstrasi
+
+| Peran | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@gmail.com` | `admin` |
+| Dokter | `dokter@gmail.com` | `dokter` |
+| Pasien | `pasien@gmail.com` | `pasien` |
+| Dokter demo | `dokter1@demo.local` … `dokter6@demo.local` | `password` |
+| Pasien demo | `pasien1@demo.local` … `pasien20@demo.local` | `password` |
+
+Seluruh akun di atas adalah **data sintetis** untuk demonstrasi, bukan data pasien
+nyata.
+
+---
+
+## 4. Struktur Fitur
+
+| # | Fitur | Peran | Route utama |
+| --- | --- | --- | --- |
+| 1 | Dashboard pasien + antrian | Pasien | `pasien.dashboard` |
+| 2 | Notifikasi (lonceng + halaman) | Semua | `notifikasi.index` |
+| 3 | Riwayat pendaftaran poli | Pasien | `riwayat-pendaftaran.index` |
+| 4 | Antrian real-time (Reverb + Echo) | Pasien | kanal publik `antrian` |
+| 5 | Export Excel | Admin, Dokter | `admin.export.*`, `dokter.export.*` |
+| 6 | Upload bukti pembayaran | Pasien, Admin | `pembayaran.*`, `admin.pembayaran.*` |
+| 7 | Ganti password | Semua | `profile.edit`, `profile.update` |
+
+Total **70 route** terdaftar (`php artisan route:list`).
+
+---
+
+## 5. Pengujian
+
+```bash
+php artisan test
+```
+
+Hasil terakhir:
+
+```
+Tests:    123 passed (393 assertions)
+Duration: 8.29s
+```
+
+18 berkas uji di `tests/Feature` (ditambah 1 di `tests/Unit`). Uji berjalan di
+SQLite `:memory:` sesuai `phpunit.xml`, sehingga **tidak menyentuh database
+development**. Setiap fitur memiliki berkas uji tersendiri:
+
+`ProfilePasswordTest`, `ObatStokTest`, `AdminExportTest`, `DokterExportTest`,
+`PembayaranTest`, `NotifikasiTest`, `AntrianStatusTest`, `PasienDashboardTest`,
+`AntrianBroadcastTest`, `RiwayatPendaftaranTest`, `PeriksaPasienScopeTest`,
+`JadwalPeriksaScopeTest`, `HeaderNamaTest`.
+
+---
+
+## 6. Migrasi Database
+
+Empat migrasi ditambahkan di atas skema awal (semuanya **aditif**, tidak ada kolom
+yang dihapus):
+
+| Berkas | Perubahan |
+| --- | --- |
+| `2026_10_22_130001_add_stok_to_obat_table.php` | `obat.stok` integer default 0 |
+| `2026_10_22_130002_add_pembayaran_to_periksa_table.php` | `periksa.status_pembayaran` (belum/menunggu/lunas), `bukti_pembayaran`, `diverifikasi_pada`, `diverifikasi_oleh` |
+| `2026_10_22_130003_add_status_to_daftar_poli_table.php` | `daftar_poli.status` (menunggu/diperiksa/selesai) |
+| `2026_10_22_123807_create_notifications_table.php` | Tabel `notifications` standar Laravel |
+
+---
+
+## 7. Batasan Teknis yang Diterapkan
+
+1. **Antrian per jadwal, bukan per poli.** `no_antrian` sejak awal dihitung per
+   `jadwal_periksa`. Tampilan per poli di dashboard diturunkan dengan mengelompokkan
+   jadwal berdasarkan `dokter.id_poli`, bukan dengan kolom baru.
+2. **Nomor dilayani = `MAX(no_antrian)`** di antara baris berstatus `diperiksa` atau
+   `selesai`. Nilainya monoton dan tidak pernah mundur saat status berubah.
+3. **Satu pasien hanya boleh punya satu pendaftaran aktif.** Diperiksa di
+   `PoliController@submit` sebelum membuat baris; pasien boleh mendaftar lagi hanya
+   setelah pemeriksaan sebelumnya berstatus `selesai`.
+4. **Nomor antrian dihitung di dalam transaksi** dengan `lockForUpdate()` dan `MAX+1`,
+   sehingga dua pendaftaran bersamaan tidak menghasilkan nomor kembar.
+5. **Bukti pembayaran disimpan di disk `local`** (`storage/app/private/bukti-pembayaran`)
+   dan disajikan lewat route ber-otorisasi. `storage:link` **tidak dijalankan**, jadi
+   berkas tidak dapat diakses langsung dari URL publik.
+6. **Notifikasi memakai channel `database` dan tidak di-queue**, sehingga
+   `QUEUE_CONNECTION=sync` sudah cukup dan tidak perlu `queue:work`.
+7. **Satu event = satu notifikasi.** Verifikasi ulang pada tagihan yang sudah lunas
+   berhenti lebih awal sehingga tidak membuat notifikasi ganda.
+8. **Broadcast bersifat publik tanpa identitas**: kanal `antrian` hanya mengirim
+   `{id_jadwal, id_poli, nomor}` — tidak ada nama, `no_rm`, atau email pasien.
+9. **Kegagalan broadcast tidak membatalkan data klinis.** Pemanggilan event dibungkus
+   `try/catch` + `report()`, sehingga Reverb yang mati tidak me-rollback pemeriksaan.
+10. **Export dibatasi sesuai peran.** Export dokter mengambil `id_dokter` dari sesi
+    (`$request->user()->id`), bukan dari parameter request, sehingga tidak dapat
+    dipakai melihat data dokter lain.
+11. **Route export dideklarasikan sebelum route resource**, agar tidak tertelan
+    wildcard `admin/dokter/{dokter}`.
+12. **Password disimpan hashed** lewat cast `'password' => 'hashed'` dan validasi
+    `current_password`, `min:8`, `confirmed`, `different:current_password` di
+    `UpdatePasswordRequest`.
+
+---
+
+## 8. Catatan Versi Laravel
+
+Dokumen soal menyebut aplikasi "dibangun menggunakan Laravel 13". Repositori ini
+berjalan di **Laravel 12.69.2** karena `composer.json` sejak awal mengunci
+`laravel/framework ^12.0`. Tidak ada fitur pada delapan soal yang memerlukan API
+Laravel 13, sehingga **tidak dilakukan upgrade** — keputusan ini diambil agar
+pekerjaan yang sudah ada (dan riwayat commit-nya) tidak perlu ditulis ulang.
+
+---
+
+## 9. Dokumentasi Lain
+
+| Berkas | Isi |
+| --- | --- |
+| [docs/FITUR.md](docs/FITUR.md) | Penjelasan, cara pakai, dan batasan tiap fitur |
+| [docs/PRESENTASI.md](docs/PRESENTASI.md) | Urutan demo 15 menit + bahan QnA |
+| [docs/CHECKLIST.md](docs/CHECKLIST.md) | Checklist kepatuhan terhadap soal |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Sumber dokumen pengumpulan LMS |
+| [docs/submission.pdf](docs/submission.pdf) | Dokumen pengumpulan (PDF) |
+| [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Rencana kerja C1–C14 |
