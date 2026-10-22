@@ -10,7 +10,7 @@ class ObatController extends Controller
 {
     public function index()
     {
-        $obats = Obat::orderBy('nama_obat')->get();
+        $obats = Obat::all();
         return view('admin.obat.index', compact('obats'));
     }
 
@@ -21,54 +21,64 @@ class ObatController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'nama_obat' => 'required|string|max:255',
-            'kemasan' => 'nullable|string|max:35',
-            'harga' => 'required|integer|min:0',
+        $request->validate([
+            'nama_obat' => 'required|string',
+            'kemasan' => 'required|string',
+            'harga' => 'required|integer',
+            'stok' => 'required|integer|min:0',
         ]);
 
-        Obat::create($validated);
+        Obat::create([
+            'nama_obat' => $request->nama_obat,
+            'kemasan' => $request->kemasan,
+            'harga' => $request->harga,
+            'stok' => $request->stok
+        ]);
 
-        return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil ditambahkan')
+        return redirect()
+            ->route('obat.index')
+            ->with('message', 'Data Obat Berhasil dibuat')
             ->with('type', 'success');
     }
 
     public function edit(string $id)
     {
         $obat = Obat::findOrFail($id);
-        return view('admin.obat.edit', compact('obat'));
+        return view('admin.obat.edit')->with([
+            'obat' => $obat
+        ]);
     }
-
-    public function update(Request $request, string $id)
+public function update(Request $request, string $id)
     {
-        $validated = $request->validate([
-            'nama_obat' => 'required|string|max:255',
-            'kemasan' => 'nullable|string|max:35',
-            'harga' => 'required|integer|min:0',
+        $request->validate([
+            'nama_obat' => 'required|string',
+            'kemasan' => 'nullable|string',
+            'harga' => 'required|integer',
+            'stok' => 'required|integer|min:0',
         ]);
 
         $obat = Obat::findOrFail($id);
-        $obat->update($validated);
+        $obat->update([
+            'nama_obat' => $request->nama_obat,
+            'kemasan' => $request->kemasan,
+            'harga' => $request->harga,
+            'stok' => $request->stok
+        ]);
 
-        return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil diperbarui')
+        return redirect()
+            ->route('obat.index')
+            ->with('message', 'Data Obat berhasil di edit')
             ->with('type', 'success');
     }
 
     public function destroy(string $id)
     {
         $obat = Obat::findOrFail($id);
-
-        if ($obat->detailPeriksas()->exists()) {
-            return redirect()->route('obat.index')
-                ->with('error', 'Obat tidak dapat dihapus karena masih dipakai pada data pemeriksaan');
-        }
-
         $obat->delete();
 
-        return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil dihapus')
+        return redirect()
+            ->route('obat.index')
+            ->with('message', 'Data Obat berhasil di Hapus')
             ->with('type', 'success');
     }
 }
