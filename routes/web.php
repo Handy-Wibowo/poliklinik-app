@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\ExportController as DokterExportController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\Pasien\DashboardController as DashboardPasienController;
 use App\Http\Controllers\Pasien\PembayaranController as PasienPembayaranController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
@@ -85,10 +86,7 @@ Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () 
 });
 
 Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('pasien.dashboard');
-
-    })->name('pasien.dashboard');
+    Route::get('/dashboard', [DashboardPasienController::class, 'index'])->name('pasien.dashboard');
 
     Route::get('/daftar', [PoliController::class, 'get'])->name('pasien.daftar');
     Route::post('/daftar', [PoliController::class, 'submit'])
