@@ -7,9 +7,11 @@ use App\Http\Controllers\Admin\DokterController;
 use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\ObatController;
 use App\Http\Controllers\Admin\PasienController;
+use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\ExportController as DokterExportController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\Pasien\PembayaranController as PasienPembayaranController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 
@@ -43,6 +45,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::resource('dokter', DokterController::class);
     Route::resource('pasien', PasienController::class);
     Route::resource('obat', ObatController::class);
+
+    // Verifikasi pembayaran (fitur 6).
+    Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])->name('admin.pembayaran.index');
+    Route::get('/pembayaran/{periksa}/bukti', [AdminPembayaranController::class, 'bukti'])
+        ->name('admin.pembayaran.bukti');
+    Route::post('/pembayaran/{periksa}/verifikasi', [AdminPembayaranController::class, 'verifikasi'])
+        ->name('admin.pembayaran.verifikasi');
 });
 
 Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () {
@@ -56,7 +65,6 @@ Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () 
         ->name('dokter.export.jadwal-periksa');
     Route::get('/export/riwayat-pasien', [DokterExportController::class, 'riwayatPasien'])
         ->name('dokter.export.riwayat-pasien');
-
     Route::resource('jadwal-periksa', JadwalPeriksaController::class)->except('show');
         Route::get('/periksa-pasien', [PeriksaPasienController::class, 'index'])
         ->name('periksa-pasien.index');
@@ -79,4 +87,9 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
     Route::get('/daftar', [PoliController::class, 'get'])->name('pasien.daftar');
     Route::post('/daftar', [PoliController::class, 'submit'])
         ->name('pasien.daftar.submit');
+
+    // Pembayaran (fitur 6).
+    Route::get('/pembayaran', [PasienPembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::post('/pembayaran/{periksa}/bukti', [PasienPembayaranController::class, 'upload'])
+        ->name('pembayaran.upload');
 });

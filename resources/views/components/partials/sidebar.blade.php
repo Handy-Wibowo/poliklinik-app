@@ -75,6 +75,11 @@
     <i class="fas fa-pills w-4 text-center"></i>
     Manajemen Obat
 </a>
+<a href="{{ route('admin.pembayaran.index') }}"
+    class="{{ $baseLink }} {{ request()->routeIs('admin.pembayaran.*') ? $active : $inactive }}">
+    <i class="fas fa-money-check-dollar w-4 text-center"></i>
+    Verifikasi Pembayaran
+</a>
         </div>
         @endif
 
@@ -97,6 +102,11 @@
                 class="{{ $baseLink }} {{ request()->routeIs('pasien.daftar') ? $active : $inactive }}">
                 <i class="fas fa-clipboard-list w-4 text-center"></i>
                 Pendaftaran Periksa
+            </a>
+            <a href="{{ route('pembayaran.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('pembayaran.*') ? $active : $inactive }}">
+                <i class="fas fa-receipt w-4 text-center"></i>
+                Pembayaran
             </a>
 
         </div>
