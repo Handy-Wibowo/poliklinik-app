@@ -12,8 +12,13 @@ class DaftarPoli extends Model
         'id_pasien',
         'id_jadwal',
         'keluhan',
-        'no_antrian'
+        'no_antrian',
+        'status',
     ];
+
+    public const STATUS_MENUNGGU = 'menunggu';
+    public const STATUS_DIPERIKSA = 'diperiksa';
+    public const STATUS_SELESAI = 'selesai';
 
     public function pasien()
     {
