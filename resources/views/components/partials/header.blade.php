@@ -16,6 +16,25 @@
         </div>
     </div>
 
+    {{-- Notifikasi --}}
+    @auth
+        @php
+            // Relasi notifikasi milik pengguna yang login; hitung yang belum dibaca.
+            $jumlahBelumDibaca = auth()->user()->unreadNotifications()->count();
+        @endphp
+
+        <a href="{{ route('notifikasi.index') }}"
+           class="btn btn-square btn-ghost relative"
+           title="Notifikasi{{ $jumlahBelumDibaca > 0 ? ' ('.$jumlahBelumDibaca.' belum dibaca)' : '' }}">
+            <i class="fas fa-bell w-5 h-5"></i>
+            @if ($jumlahBelumDibaca > 0)
+                <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                    {{ $jumlahBelumDibaca > 99 ? '99+' : $jumlahBelumDibaca }}
+                </span>
+            @endif
+        </a>
+    @endauth
+
     {{-- Fullscreen --}}
     <button onclick="toggleFullscreen()" class="btn btn-square btn-ghost">
         <i id="fsIcon" class="fas fa-expand w-5 h-5"></i>

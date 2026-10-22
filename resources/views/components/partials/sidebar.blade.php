@@ -149,12 +149,17 @@
     </div>
 
 
-    {{-- ================= PROFIL (semua role) ================= --}}
+    {{-- ================= PROFIL & NOTIFIKASI (semua role) ================= --}}
     <div class="px-3 pb-2">
         <a href="{{ route('profile.edit') }}"
             class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
             <i class="fas fa-user-gear w-4 text-center"></i>
             Profil
+        </a>
+        <a href="{{ route('notifikasi.index') }}"
+            class="{{ $baseLink }} {{ request()->routeIs('notifikasi.*') ? $active : $inactive }}">
+            <i class="fas fa-bell w-4 text-center"></i>
+            Notifikasi
         </a>
     </div>
 

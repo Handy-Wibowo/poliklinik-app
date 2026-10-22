@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Pasien\PembayaranController as PembayaranPasienController;
 use App\Models\Periksa;
+use App\Notifications\PembayaranLunas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -70,6 +71,13 @@ class PembayaranController extends Controller
             'diverifikasi_pada' => now(),
             'diverifikasi_oleh' => Auth::id(),
         ]);
+
+        // Satu kejadian verifikasi = tepat satu notifikasi untuk pasien.
+        $pasien = $periksa->daftarPoli?->pasien;
+
+        if ($pasien) {
+            $pasien->notify(new PembayaranLunas($periksa));
+        }
 
         return redirect()
             ->route('admin.pembayaran.index')

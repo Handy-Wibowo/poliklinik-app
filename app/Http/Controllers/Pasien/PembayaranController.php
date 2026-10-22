@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pasien;
 
 use App\Http\Controllers\Controller;
 use App\Models\Periksa;
+use App\Notifications\BuktiPembayaranDiunggah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -69,6 +70,13 @@ class PembayaranController extends Controller
             'bukti_pembayaran' => $path,
             'status_pembayaran' => Periksa::STATUS_MENUNGGU,
         ]);
+
+        // Beri tahu dokter yang memeriksa, satu notifikasi per unggahan.
+        $dokter = $periksa->daftarPoli?->jadwalPeriksa?->dokter;
+
+        if ($dokter) {
+            $dokter->notify(new BuktiPembayaranDiunggah($periksa));
+        }
 
         return redirect()
             ->route('pembayaran.index')
