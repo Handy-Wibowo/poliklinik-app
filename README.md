@@ -127,7 +127,7 @@ nyata.
 | # | Fitur | Peran | Route utama |
 | --- | --- | --- | --- |
 | 1 | Dashboard pasien + antrian | Pasien | `pasien.dashboard` |
-| 2 | Notifikasi (lonceng + halaman) | Semua | `notifikasi.index` |
+| 2 | Notifikasi (dropdown lonceng + halaman penuh) | Semua | `notifikasi.index` |
 | 3 | Riwayat pendaftaran poli | Pasien | `riwayat-pendaftaran.index` |
 | 4 | Antrian real-time (Reverb + Echo) | Pasien | kanal publik `antrian` |
 | 5 | Export Excel | Admin, Dokter | `admin.export.*`, `dokter.export.*` |
@@ -151,14 +151,19 @@ Tests:    123 passed (393 assertions)
 Duration: 8.29s
 ```
 
-18 berkas uji di `tests/Feature` (ditambah 1 di `tests/Unit`). Uji berjalan di
+23 berkas uji di `tests/Feature` (ditambah 1 di `tests/Unit`). Uji berjalan di
 SQLite `:memory:` sesuai `phpunit.xml`, sehingga **tidak menyentuh database
 development**. Setiap fitur memiliki berkas uji tersendiri:
 
 `ProfilePasswordTest`, `ObatStokTest`, `AdminExportTest`, `DokterExportTest`,
-`PembayaranTest`, `NotifikasiTest`, `AntrianStatusTest`, `PasienDashboardTest`,
-`AntrianBroadcastTest`, `RiwayatPendaftaranTest`, `PeriksaPasienScopeTest`,
-`JadwalPeriksaScopeTest`, `HeaderNamaTest`.
+`PembayaranTest`, `NotifikasiTest`, `NotifikasiDropdownTest`, `AntrianStatusTest`,
+`PasienDashboardTest`, `AntrianBroadcastTest`, `RiwayatPendaftaranTest`,
+`PeriksaPasienScopeTest`, `PeriksaPasienStoreTest`, `PeriksaPasienViewTest`,
+`PeriksaPasienIdDaftarPoliProbeTest`, `JadwalPeriksaScopeTest`, `HeaderNamaTest`,
+`SidebarRoleMenuTest`, `SeragamkanPasswordTest`, `PendaftaranAktifTest`,
+`NomorDipanggilTest`, `DaftarPoliJadwalPoliTest`, `ExampleTest`.
+
+Hasil terakhir: **165 tes lulus, 548 assertion**.
 
 ---
 
@@ -196,23 +201,27 @@ yang dihapus):
    `QUEUE_CONNECTION=sync` sudah cukup dan tidak perlu `queue:work`.
 7. **Satu event = satu notifikasi.** Verifikasi ulang pada tagihan yang sudah lunas
    berhenti lebih awal sehingga tidak membuat notifikasi ganda.
-8. **Broadcast bersifat publik tanpa identitas**: kanal `antrian` hanya mengirim
+8. **Lonceng notifikasi adalah dropdown, bukan tautan.** Lima notifikasi terbaru
+   disuntikkan lewat view composer di `AppServiceProvider`, panel memakai `<details>`
+   sehingga tetap berfungsi tanpa JavaScript, dan parameter `kembali` dibatasi ke URL
+   internal aplikasi (mencegah open redirect).
+9. **Broadcast bersifat publik tanpa identitas**: kanal `antrian` hanya mengirim
    `{id_jadwal, id_poli, nomor}` — tidak ada nama, `no_rm`, atau email pasien.
-9. **Kegagalan broadcast tidak membatalkan data klinis.** Pemanggilan event dibungkus
+10. **Kegagalan broadcast tidak membatalkan data klinis.** Pemanggilan event dibungkus
    `try/catch` + `report()`, sehingga Reverb yang mati tidak me-rollback pemeriksaan.
-10. **Export dibatasi sesuai peran.** Export dokter mengambil `id_dokter` dari sesi
+11. **Export dibatasi sesuai peran.** Export dokter mengambil `id_dokter` dari sesi
     (`$request->user()->id`), bukan dari parameter request, sehingga tidak dapat
     dipakai melihat data dokter lain.
-11. **Route export dideklarasikan sebelum route resource**, agar tidak tertelan
+12. **Route export dideklarasikan sebelum route resource**, agar tidak tertelan
     wildcard `admin/dokter/{dokter}`.
-12. **Password disimpan hashed** lewat cast `'password' => 'hashed'` dan validasi
+13. **Password disimpan hashed** lewat cast `'password' => 'hashed'` dan validasi
     `current_password`, `min:8`, `confirmed`, `different:current_password` di
     `UpdatePasswordRequest`.
-13. **Jumlah obat dicatat per baris resep.** `detail_periksa.jumlah` (default 1) diisi
+14. **Jumlah obat dicatat per baris resep.** `detail_periksa.jumlah` (default 1) diisi
     dari form, dan **biaya dihitung server**: `subtotal obat (harga x jumlah) +
     Rp 150.000`, bukan angka kiriman klien — `biaya_periksa` tidak lagi diterima dari
     request sehingga tagihan tidak bisa diturunkan lewat devtools.
-14. **Payload obat menerima dua bentuk.** `[{"id":1,"jumlah":3}]` dari form sekarang,
+15. **Payload obat menerima dua bentuk.** `[{"id":1,"jumlah":3}]` dari form sekarang,
     dan `[1,2]` (payload lama) tetap diterima dengan jumlah 1. Id obat yang tidak
     terdaftar atau jumlah < 1 ditolak sebagai error validasi `obat_json`.
 

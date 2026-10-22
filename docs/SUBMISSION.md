@@ -128,9 +128,12 @@ ada pendaftaran aktif, banner diganti pesan kosong beserta tombol pendaftaran.
 lunas oleh admin, dan dokter diberi tahu saat pasien yang ia periksa mengunggah bukti
 pembayaran.
 
-**Cara pakai.** Ikon lonceng di navbar menampilkan jumlah belum dibaca. Klik lonceng
-untuk membuka daftar (terbaru lebih dulu, yang belum dibaca ditandai). Tersedia tombol
-tandai dibaca per notifikasi dan tombol tandai semua dibaca.
+**Cara pakai.** Ikon lonceng di navbar menampilkan jumlah belum dibaca dan membuka
+**dropdown** berisi lima notifikasi terbaru, sehingga pengguna tidak meninggalkan halaman
+yang sedang dibuka. Di dalam dropdown tersedia tombol tandai dibaca per notifikasi dan
+tandai semua dibaca; keduanya mengembalikan pengguna ke halaman asal. Tautan "Lihat semua
+notifikasi" membuka halaman penuh dengan daftar lengkap (terbaru lebih dulu, yang belum
+dibaca ditandai).
 
 **Batasan teknis yang diterapkan.**
 
@@ -144,10 +147,15 @@ tandai dibaca per notifikasi dan tombol tandai semua dibaca.
   menghasilkan 404 agar keberadaannya tidak bocor.
 - Notifikasi hanya muncul saat halaman dimuat (real-time hanya diwajibkan untuk
   antrian).
+- Dropdown memakai elemen `<details>` sehingga tetap terbuka tanpa JavaScript; data
+  lima notifikasi terbaru disuntikkan view composer di `AppServiceProvider`, dan
+  parameter `kembali` dibatasi ke URL internal aplikasi (mencegah open redirect).
 
 **Berkas:** `app/Notifications/PembayaranLunas.php`,
 `app/Notifications/BuktiPembayaranDiunggah.php`,
 `app/Http/Controllers/NotificationController.php`,
+`app/Providers/AppServiceProvider.php` (view composer dropdown),
+`resources/views/components/partials/header.blade.php` (lonceng + dropdown),
 `resources/views/notifikasi/index.blade.php`
 
 ---
@@ -291,11 +299,11 @@ di bawah field yang bersangkutan bila validasi gagal.
 
 ```
 $ php artisan test
-Tests:    123 passed (393 assertions)
-Duration: 8.29s
+Tests:    165 passed (548 assertions)
+Duration: 23.88s
 ```
 
-18 berkas uji di `tests/Feature` (plus 1 di `tests/Unit`), satu berkas per fitur:
+23 berkas uji di `tests/Feature` (plus 1 di `tests/Unit`), satu berkas per fitur:
 
 | Berkas uji | Fitur |
 | --- | --- |
@@ -305,13 +313,23 @@ Duration: 8.29s
 | `DokterExportTest` | Export dokter |
 | `PembayaranTest` | Bukti pembayaran |
 | `NotifikasiTest` | Notifikasi |
+| `NotifikasiDropdownTest` | Dropdown notifikasi di header |
 | `AntrianStatusTest` | Status & nomor antrian |
 | `PasienDashboardTest` | Dashboard pasien |
 | `AntrianBroadcastTest` | Broadcast real-time |
 | `RiwayatPendaftaranTest` | Riwayat pendaftaran |
 | `PeriksaPasienScopeTest` | Batas akses dokter |
+| `PeriksaPasienStoreTest` | Simpan pemeriksaan & biaya |
+| `PeriksaPasienViewTest` | Tampilan form pemeriksaan |
+| `PeriksaPasienIdDaftarPoliProbeTest` | Probe celah id_daftar_poli |
 | `JadwalPeriksaScopeTest` | Batas akses jadwal |
 | `HeaderNamaTest` | Nama pengguna di header |
+| `SidebarRoleMenuTest` | Menu sidebar per peran |
+| `SeragamkanPasswordTest` | Password seragam per peran |
+| `PendaftaranAktifTest` | Form ditutup saat antrian aktif |
+| `NomorDipanggilTest` | Label nomor dipanggil |
+| `DaftarPoliJadwalPoliTest` | Filter jadwal per poli |
+| `ExampleTest` | Uji bawaan Laravel |
 
 Uji berjalan di SQLite `:memory:` sesuai `phpunit.xml`, sehingga tidak menyentuh
 database development.

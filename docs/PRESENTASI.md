@@ -78,10 +78,12 @@ Siapkan juga berkas gambar kecil (JPG/PNG) untuk diunggah sebagai bukti pembayar
    status berubah **Menunggu Verifikasi**.
 2. Tab 3 (admin): menu **Verifikasi Pembayaran** → klik **Lihat Bukti** (tab baru,
    bukti tampil dari disk privat) → klik **Verifikasi**.
-3. Tab 1: klik lonceng → ada notifikasi baru **"Pembayaran Terverifikasi"**; badge
-   merah menandakan belum dibaca. Klik **Tandai Dibaca**.
-4. Tab 2 (dokter): klik lonceng → notifikasi **"Bukti Pembayaran Baru"** dari pasien
-   yang ia periksa.
+3. Tab 1: **klik lonceng → dropdown terbuka di halaman yang sama** (tidak berpindah
+   halaman), berisi notifikasi baru **"Pembayaran Terverifikasi"**; badge merah
+   menandakan belum dibaca. Klik **Tandai dibaca** → kembali ke dashboard dengan badge
+   berkurang. Tunjukkan juga **Lihat semua notifikasi** untuk halaman penuh.
+4. Tab 2 (dokter): klik lonceng → dropdown memuat notifikasi **"Bukti Pembayaran Baru"**
+   dari pasien yang ia periksa.
 
 **Yang dijelaskan**
 - Bukti disimpan di disk **`local`** dan disajikan lewat route ber-otorisasi, jadi
@@ -90,6 +92,9 @@ Siapkan juga berkas gambar kecil (JPG/PNG) untuk diunggah sebagai bukti pembayar
   cukup, tidak perlu `queue:work`.
 - **Satu event = satu notifikasi**: verifikasi ulang pada tagihan lunas berhenti lebih
   awal, jadi tidak ada notifikasi ganda.
+- Lonceng adalah **dropdown**, bukan tautan: data 5 notifikasi terbaru disuntikkan view
+  composer di `AppServiceProvider`, panel memakai `<details>` sehingga tetap terbuka
+  walau JavaScript mati, dan parameter `kembali` dibatasi ke URL internal aplikasi.
 
 ### 7:30 – 9:30 · Fitur 4: Antrian Real-Time
 **Demo (tab 1 + tab 2 berdampingan)**
@@ -240,6 +245,31 @@ membuat penyerang tidak bisa membedakan "tidak ada" dari "bukan milikmu".
 **T: Bagaimana mencegah pengguna menandai notifikasi orang lain?**
 J: Semua akses lewat `$request->user()->notifications()`, lalu `whereKey($id)->firstOrFail()`.
 Notifikasi milik orang lain tidak masuk hasil query sehingga menghasilkan 404.
+
+**T: Kenapa lonceng dibuat dropdown, bukan halaman sendiri?**
+J: Supaya pengguna tidak kehilangan konteks. Kalau lonceng berupa tautan, membuka
+notifikasi berarti meninggalkan dashboard dan apa pun yang sedang terjadi di sana
+(misalnya angka antrian yang berubah). Dropdown menampilkan 5 notifikasi terbaru di
+atas halaman yang sedang dibuka, dan halaman penuh tetap tersedia lewat tautan
+**Lihat semua notifikasi** — jadi tidak ada fungsi yang hilang.
+
+**T: Bagaimana data dropdown dikirim ke header tanpa mengubah semua controller?**
+J: View composer di `AppServiceProvider::boot()` untuk view
+`components.partials.header`: menghitung `unreadNotifications()->count()` dan mengambil
+`notifications()->orderByDesc('created_at')->take(5)->get()`. Controller tidak perlu
+tahu apa-apa, dan query-nya hanya jalan pada header yang memang dirender.
+
+**T: Kalau JavaScript mati, apakah dropdown masih bisa dipakai?**
+J: Bisa. Panel memakai elemen `<details>`/`<summary>` yang dibuka-tutup oleh browser
+sendiri. Skrip hanya menambahkan dua kenyamanan: tutup saat klik di luar dan tutup saat
+tombol Escape ditekan.
+
+**T: Setelah "Tandai dibaca" dari dropdown, pengguna dilempar ke mana?**
+J: Kembali ke halaman yang tadi dibuka. Form mengirim hidden input `kembali` berisi
+`url()->current()`, dan `NotificationController` hanya menerimanya bila nilainya diawali
+`url('/')` — URL luar diabaikan supaya tidak jadi open redirect. Ada tes
+`test_kembali_parameter_cannot_redirect_outside_the_application`, dan saya buktikan
+dengan mutasi: mengganti whitelist itu dengan `true` membuat tes gagal.
 
 ### Notifikasi & Real-time
 

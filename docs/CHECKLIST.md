@@ -43,6 +43,7 @@ di-push).
 | Hanya penerima yang bisa melihat / menandai | ✅ | semua lewat `$request->user()->notifications()`; notifikasi orang lain → 404 |
 | Satu event = satu notifikasi (tanpa duplikat) | ✅ | guard status `lunas`; mutasi `if (false)` membuat tes gagal |
 | Tampilan saat page-load sudah cukup (real-time tidak wajib) | ✅ | tidak ada broadcasting untuk notifikasi |
+| **Tambahan (di luar soal):** lonceng berupa dropdown, bukan tautan | ✅ | `<details id="dropdownNotifikasi">`; data dari view composer `AppServiceProvider` (maks 5); parameter `kembali` dibatasi ke URL internal; `NotifikasiDropdownTest` 8 tes |
 
 ---
 

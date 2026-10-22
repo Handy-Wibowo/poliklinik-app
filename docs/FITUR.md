@@ -56,12 +56,18 @@ Notifikasi memakai kelas `Notification` bawaan Laravel dengan channel `database`
 ### Cara pakai
 1. Ikon **lonceng** di navbar menampilkan jumlah notifikasi belum dibaca (badge merah,
    `99+` bila lebih dari 99).
-2. Klik lonceng → halaman `notifikasi.index`, daftar terbaru lebih dulu, notifikasi
-   belum dibaca diberi garis kiri biru + chip **Baru**.
-3. Tombol **Tandai Dibaca** pada satu kartu menandai notifikasi itu dan mengarahkan ke
-   halaman terkait (halaman pembayaran untuk pasien, riwayat pasien untuk dokter).
-4. Tombol **Tandai Semua Dibaca** mengosongkan seluruh badge.
-5. Bila tidak ada notifikasi, muncul pesan "Belum ada notifikasi."
+2. **Klik lonceng membuka dropdown** berisi maksimal 5 notifikasi terbaru, tanpa
+   meninggalkan halaman yang sedang dibuka. Notifikasi belum dibaca diberi latar biru
+   muda + chip **Baru**.
+3. Di dalam dropdown ada tombol **Tandai dibaca** per notifikasi dan **Tandai semua
+   dibaca** untuk seluruh badge. Keduanya mengembalikan pengguna ke halaman yang tadi
+   sedang dibuka (`kembali`), bukan melempar ke halaman lain.
+4. Tautan **Lihat semua notifikasi** di dasar dropdown membuka halaman penuh
+   `notifikasi.index` (daftar terbaru lebih dulu, paginasi 15 per halaman).
+5. Pada halaman penuh, tombol **Tandai Dibaca** pada satu kartu menandai notifikasi itu
+   dan mengarahkan ke halaman terkait (halaman pembayaran untuk pasien, riwayat pasien
+   untuk dokter).
+6. Bila tidak ada notifikasi, dropdown menampilkan pesan "Belum ada notifikasi."
 
 ### Batasan teknis
 - **Satu event = satu notifikasi.** Verifikasi ulang pada tagihan yang sudah `lunas`
@@ -77,14 +83,26 @@ Notifikasi memakai kelas `Notification` bawaan Laravel dengan channel `database`
   menghasilkan **404**, bukan 403 — agar keberadaan notifikasi orang lain tidak bocor.
 - Tampilan berbasis page-load; tidak ada pembaruan real-time untuk notifikasi (sesuai
   soal, real-time hanya diwajibkan untuk antrian).
+- Dropdown memakai elemen `<details>`/`<summary>`, jadi panel tetap bisa dibuka walau
+  JavaScript mati; skrip hanya menambahkan tutup-saat-klik-luar dan tutup-saat-Escape.
+- Data dropdown disuntikkan lewat **view composer** di `AppServiceProvider` (maksimal 5
+  baris + jumlah belum dibaca), sehingga tidak ada controller yang perlu mengirim
+  variabel tambahan. Batas 5 diuji dengan mutasi: `->take(5)` → `->take(50)` membuat uji
+  gagal.
+- Parameter `kembali` hanya diterima bila berupa URL internal aplikasi ini
+  (`str_starts_with($kembali, url('/'))`); selain itu diabaikan. Diuji lewat
+  `test_kembali_parameter_cannot_redirect_outside_the_application` dan dibuktikan
+  dengan mutasi (whitelist diganti `true` → uji gagal).
 
 ### Berkas utama
 `app/Notifications/PembayaranLunas.php`,
 `app/Notifications/BuktiPembayaranDiunggah.php`,
 `app/Http/Controllers/NotificationController.php`,
+`app/Providers/AppServiceProvider.php` (view composer dropdown),
 `resources/views/notifikasi/index.blade.php`,
-`resources/views/components/partials/header.blade.php` (lonceng),
-`tests/Feature/NotifikasiTest.php`
+`resources/views/components/partials/header.blade.php` (lonceng + dropdown),
+`tests/Feature/NotifikasiTest.php`,
+`tests/Feature/NotifikasiDropdownTest.php`
 
 ---
 
