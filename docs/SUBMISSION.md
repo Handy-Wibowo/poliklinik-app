@@ -38,8 +38,8 @@ Aplikasi manajemen poliklinik berbasis **Laravel 12.69.2** dengan tiga peran pen
 - **Pasien** - mendaftar poli, melihat antrian, mengunggah bukti pembayaran, melihat
   riwayat pendaftaran.
 
-Delapan fitur pada dokumen soal telah diimplementasikan, diuji dengan **123 tes
-otomatis (393 assertion)**, dan dipecah menjadi **17 commit lokal** dengan satu commit
+Delapan fitur pada dokumen soal telah diimplementasikan, diuji dengan **165 tes
+otomatis (548 assertion)**, dan dipecah menjadi **26 commit lokal** dengan satu commit
 per fitur.
 
 ### Tumpukan teknologi
@@ -80,8 +80,8 @@ Buka <http://127.0.0.1:8000>.
 | Admin | `admin@gmail.com` | `admin` |
 | Dokter | `dokter@gmail.com` | `dokter` |
 | Pasien | `pasien@gmail.com` | `pasien` |
-| Dokter demo | `dokter1@demo.local` … `dokter6@demo.local` | `dokter` |
-| Pasien demo | `pasien1@demo.local` … `pasien20@demo.local` | `pasien` |
+| Dokter demo | `dokter1@demo.local` ... `dokter6@demo.local` | `dokter` |
+| Pasien demo | `pasien1@demo.local` ... `pasien20@demo.local` | `pasien` |
 
 Password seluruh akun **seragam per role** (dokter -> `dokter`, pasien ->
 `pasien`), diterapkan oleh `SeragamkanPasswordSeeder` yang dipanggil terakhir
@@ -339,6 +339,7 @@ database development.
 ## 5. Daftar Commit Lokal
 
 Seluruh commit berada di branch `fast-track-assignment` dan **belum di-push**.
+Total **26 commit** di atas `origin/main`.
 
 | Commit | Pesan | Fitur |
 | --- | --- | --- |
@@ -359,6 +360,15 @@ Seluruh commit berada di branch `fast-track-assignment` dan **belum di-push**.
 | `0eb6d78` | feat(dashboard): build patient dashboard with active queue and schedule table | Fitur 1 |
 | `c4737f7` | feat(queue): broadcast live queue updates with reverb and echo | Fitur 4 |
 | `3bfd800` | feat(history): add patient registration history | Fitur 3 |
+| `98167f2` | docs: add readme, feature documentation, and presentation material | Dokumen |
+| `d84b4fb` | docs: record final verification evidence for the five tracked judgments | Dokumen |
+| `f1564ad` | fix(sidebar): render role menu from the logged-in role instead of the URL prefix | Perbaikan |
+| `7d074b8` | fix(daftar-poli): only offer schedules of doctors assigned to the selected poli | Perbaikan |
+| `3009cfe` | feat(daftar-poli): close the registration form while a queue is still active | Fitur 1 |
+| `bd5a5ba` | fix(dashboard): label the called value as a queue number and show how many numbers remain | Fitur 1 |
+| `f9e2596` | feat(seed): use one password per role for every doctor and patient account | Pendukung |
+| `647c890` | feat(periksa): record medicine quantity and compute the bill server-side | Pendukung |
+| `ae706e1` | feat(notifications): open notifications in a header dropdown instead of leaving the page | Fitur 2 |
 
 ---
 

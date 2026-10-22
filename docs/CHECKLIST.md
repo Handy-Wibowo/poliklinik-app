@@ -133,12 +133,12 @@ di-push).
 
 | Butir | Status |
 | --- | --- |
-| `php artisan test` | ✅ 123 passed (393 assertions) |
+| `php artisan test` | ✅ 165 passed (548 assertions) |
 | `npm run build` | ✅ exit 0 |
-| `php artisan migrate` | ✅ 14 migrasi |
+| `php artisan migrate` | ✅ 15 migrasi |
 | `php artisan db:seed` | ✅ idempoten (tiga kali berturut identik) |
 | Jumlah route | ✅ 70 |
-| Commit lokal per fitur | ✅ 14 commit C1–C14 (+3 commit pondasi) |
+| Commit lokal per fitur | ✅ 26 commit di atas `origin/main`, belum di-push |
 | Ada push ke remote | ❌ tidak ada (sesuai instruksi) |
 
 ---

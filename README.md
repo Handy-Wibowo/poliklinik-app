@@ -147,8 +147,8 @@ php artisan test
 Hasil terakhir:
 
 ```
-Tests:    123 passed (393 assertions)
-Duration: 8.29s
+Tests:    165 passed (548 assertions)
+Duration: 23.88s
 ```
 
 23 berkas uji di `tests/Feature` (ditambah 1 di `tests/Unit`). Uji berjalan di

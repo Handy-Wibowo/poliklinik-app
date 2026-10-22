@@ -46,7 +46,7 @@ Siapkan juga berkas gambar kecil (JPG/PNG) untuk diunggah sebagai bukti pembayar
 - Perkenalkan diri, sebutkan nama aplikasi dan tiga peran.
 - Sebutkan stack: Laravel 12.69.2, PHP 8.4, MySQL/MariaDB, Tailwind v4 + DaisyUI,
   PhpSpreadsheet, Laravel Reverb + Echo.
-- Sebutkan bahwa ada **123 tes otomatis** yang lulus.
+- Sebutkan bahwa ada **165 tes otomatis** yang lulus.
 
 ### 1:00 – 3:00 · Fitur 1: Dashboard Pasien
 **Demo (tab 1)**
@@ -140,8 +140,9 @@ Siapkan juga berkas gambar kecil (JPG/PNG) untuk diunggah sebagai bukti pembayar
 - Password di-hash lewat cast `'password' => 'hashed'` pada model `User`.
 
 ### 13:00 – 14:00 · Penutup Teknis
-- Sebutkan **123 tes / 393 assertion** lulus (`php artisan test`).
-- Sebutkan **17 commit lokal** dengan satu commit per fitur.
+- Sebutkan **165 tes / 548 assertion** lulus (`php artisan test`).
+- Sebutkan **26 commit lokal** di atas `origin/main`, satu commit per fitur, belum
+  di-push.
 - Sebutkan batasan versi: soal menyebut Laravel 13, proyek berjalan di Laravel 12.69.2
   karena `composer.json` mengunci `^12.0`, dan tidak ada fitur yang memerlukannya.
 
@@ -319,7 +320,7 @@ tetap hanya milik dokter yang login.
 ### Pengujian
 
 **T: Berapa tes dan apa saja yang dicakup?**
-J: 123 tes / 393 assertion, 18 berkas di `tests/Feature`. Setiap fitur punya berkas
+J: 165 tes / 548 assertion, 23 berkas di `tests/Feature`. Setiap fitur punya berkas
 sendiri. Uji berjalan di SQLite `:memory:` sehingga tidak menyentuh database
 development.
 
@@ -352,7 +353,7 @@ pemeriksaan) → `selesai` (admin memverifikasi pembayaran). `periksa.status_pem
 **T: Kalau diminta menambah fitur baru, di mana Anda mulai?**
 J: Migrasi (aditif) → model + konstanta status → controller dengan validasi Form
 Request → view memakai komponen layout yang ada → tes fitur → satu commit lokal dengan
-pesan `feat(scope): …`. Pola ini yang saya pakai untuk 17 commit sebelumnya.
+pesan `feat(scope): ...`. Pola ini yang saya pakai untuk 26 commit sebelumnya.
 
 ---
 
