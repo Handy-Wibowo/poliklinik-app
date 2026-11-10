@@ -17,7 +17,7 @@ class PoliController extends Controller
         $polis = Poli::all();
         $jadwal = JadwalPeriksa::with('dokter', 'dokter.poli')->get();
 
-        return view('pasien.poli.index', [
+        return view('pasien.daftar', [
             'user' => $user,
             'polis' => $polis,
             'jadwals' => $jadwal,
@@ -30,12 +30,13 @@ class PoliController extends Controller
             'id_poli' => 'required|exists:poli,id',
             'id_jadwal' => 'required|exists:jadwal_periksa,id',
             'keluhan' => 'nullable|string',
+            'id_pasien' => 'required|exists:users,id',
         ]);
 
         $jumlahSudahDaftar = DaftarPoli::where('id_jadwal', $request->id_jadwal)->count();
 
         DaftarPoli::create([
-            'id_pasien' => Auth::id(),
+            'id_pasien' => $request->id_pasien,
             'id_jadwal' => $request->id_jadwal,
             'keluhan' => $request->keluhan,
             'no_antrian' => $jumlahSudahDaftar + 1,

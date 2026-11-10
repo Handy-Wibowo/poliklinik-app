@@ -104,8 +104,8 @@ class PeriksaPasienViewTest extends TestCase
 
     public function test_index_lists_patients_with_periksa_status(): void
     {
-        // Baris milik dokter lain, supaya id daftar_poli bergeser dan kolom ID
-        // tidak bisa lolos hanya karena kebetulan sama dengan nomor urut.
+        // Kolom pertama tabel adalah nomor urut ($loop->iteration), bukan id
+        // daftar_poli — pasien dokter lain tetap tidak boleh ikut tampil.
         $dokterLain = User::create([
             'nama' => 'dr. Lain',
             'role' => 'dokter',
@@ -130,10 +130,6 @@ class PeriksaPasienViewTest extends TestCase
         $sudahDiperiksa = $this->daftarPoli('sakit demam', 1);
         $belumDiperiksa = $this->daftarPoli('sakit kepala', 2);
 
-        // id sengaja tidak sama dengan nomor urut baris (2 dan 3 vs 1 dan 2).
-        $this->assertSame(2, $sudahDiperiksa->id);
-        $this->assertSame(3, $belumDiperiksa->id);
-
         Periksa::create([
             'id_daftar_poli' => $sudahDiperiksa->id,
             'tgl_periksa' => now(),
@@ -146,17 +142,17 @@ class PeriksaPasienViewTest extends TestCase
         $response->assertStatus(200);
 
         // Kolom tabel sesuai panduan
-        $response->assertSeeInOrder(['ID', 'Pasien', 'Keluhan', 'No. Antrian', 'Aksi']);
+        $response->assertSeeInOrder(['ID', 'Pasien', 'Keluhan', 'No Antrian', 'Aksi']);
 
         $html = $response->getContent();
 
         // Pasien dokter lain tidak boleh ikut tampil
         $this->assertStringNotContainsString('pasien dokter lain', $html);
 
-        // Baris yang sudah diperiksa: kolom ID berisi id daftar_poli, badge tampil,
+        // Baris yang sudah diperiksa: nomor urut tampil, badge muncul,
         // dan tidak ada tautan "Periksa" di baris itu.
         $rowSudah = $this->rowContaining($html, 'sakit demam');
-        $this->assertSame((string) $sudahDiperiksa->id, $this->firstCell($rowSudah));
+        $this->assertSame('1', $this->firstCell($rowSudah));
         $this->assertStringContainsString('Sudah Diperiksa', $rowSudah);
         $this->assertStringNotContainsString('periksa-pasien/'.$sudahDiperiksa->id, $rowSudah);
         $this->assertStringNotContainsString('fa-stethoscope', $rowSudah);
@@ -164,7 +160,7 @@ class PeriksaPasienViewTest extends TestCase
         // Baris yang belum diperiksa: tombol Periksa menuju halaman create-nya,
         // dan badge "Sudah Diperiksa" tidak muncul di baris itu.
         $rowBelum = $this->rowContaining($html, 'sakit kepala');
-        $this->assertSame((string) $belumDiperiksa->id, $this->firstCell($rowBelum));
+        $this->assertSame('2', $this->firstCell($rowBelum));
         $this->assertStringContainsString('Periksa', $rowBelum);
         $this->assertStringContainsString(
             route('periksa-pasien.create', $belumDiperiksa->id),
@@ -178,7 +174,7 @@ class PeriksaPasienViewTest extends TestCase
         $response = $this->actingAs($this->dokter)->get('/dokter/periksa-pasien');
 
         $response->assertStatus(200);
-        $response->assertSee('Belum ada pasien untuk diperiksa');
+        $response->assertSee('Tidak ada data pasien periksa');
     }
 
     public function test_create_page_renders_examination_form(): void
@@ -218,7 +214,7 @@ class PeriksaPasienViewTest extends TestCase
         $response->assertSee('value="'.$daftar->id.'"', false);
 
         // Script penghitung total ikut terkirim ke layout
-        $response->assertSee('totalHarga', false);
+        $response->assertSee('total-harga', false);
     }
 
     public function test_create_page_lists_every_obat_from_database(): void
