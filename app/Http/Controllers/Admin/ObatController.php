@@ -31,8 +31,7 @@ class ObatController extends Controller
         Obat::create($validated);
 
         return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil ditambahkan')
-            ->with('type', 'success');
+            ->with('success', 'Data obat berhasil ditambahkan');
     }
 
     public function edit(string $id)
@@ -54,8 +53,7 @@ class ObatController extends Controller
         $obat->update($validated);
 
         return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil diperbarui')
-            ->with('type', 'success');
+            ->with('success', 'Data obat berhasil diperbarui');
     }
 
     public function destroy(string $id)
@@ -70,7 +68,6 @@ class ObatController extends Controller
         $obat->delete();
 
         return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil dihapus')
-            ->with('type', 'success');
+            ->with('success', 'Data obat berhasil dihapus');
     }
 }

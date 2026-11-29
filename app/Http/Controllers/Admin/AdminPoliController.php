@@ -27,7 +27,7 @@ class AdminPoliController extends Controller
         ]);
 
         Poli::create($validated);
-        return redirect()->route('polis.index')->with('success', 'Poli berhasil di tambahkan')->with('type', 'success');
+        return redirect()->route('polis.index')->with('success', 'Poli berhasil di tambahkan');
     }
 
     public function edit(string $id)

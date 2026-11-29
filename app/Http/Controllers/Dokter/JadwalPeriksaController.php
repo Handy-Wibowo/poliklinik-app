@@ -40,8 +40,7 @@ class JadwalPeriksaController extends Controller
         ]);
 
         return redirect()->route('jadwal-periksa.index')
-            ->with('success', 'Jadwal periksa berhasil ditambahkan')
-            ->with('type', 'success');
+            ->with('success', 'Jadwal periksa berhasil ditambahkan');
     }
 
     public function edit(string $id)
@@ -66,8 +65,7 @@ class JadwalPeriksaController extends Controller
         $jadwalPeriksa->update($validated);
 
         return redirect()->route('jadwal-periksa.index')
-            ->with('success', 'Jadwal periksa berhasil diperbarui')
-            ->with('type', 'success');
+            ->with('success', 'Jadwal periksa berhasil diperbarui');
     }
 
     public function destroy(string $id)
@@ -83,7 +81,6 @@ class JadwalPeriksaController extends Controller
         $jadwalPeriksa->delete();
 
         return redirect()->route('jadwal-periksa.index')
-            ->with('success', 'Jadwal periksa berhasil dihapus')
-            ->with('type', 'success');
+            ->with('success', 'Jadwal periksa berhasil dihapus');
     }
 }
