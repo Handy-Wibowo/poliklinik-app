@@ -81,7 +81,14 @@ class PasienController extends Controller
 
     public function destroy(User $pasien)
     {
+        // ON DELETE CASCADE akan ikut menghapus pendaftaran dan hasil periksa.
+        if ($pasien->daftarPolis()->exists()) {
+            return redirect()->route('pasien.index')
+                ->with('error', 'Pasien tidak dapat dihapus karena masih memiliki data pendaftaran');
+        }
+
         $pasien->delete();
+
         return redirect()
             ->route('pasien.index')
             ->with('success', 'Data Pasien berhasil dihapus');

@@ -88,6 +88,13 @@ class DokterController extends Controller
 
     public function destroy(User $dokter)
     {
+        // Semua foreign key memakai ON DELETE CASCADE, jadi menghapus akun
+        // dokter akan ikut menghapus jadwal, pendaftaran, dan hasil periksa.
+        if ($dokter->jadwalPeriksas()->exists() || $dokter->periksas()->exists()) {
+            return redirect()->route('dokter.index')
+                ->with('error', 'Dokter tidak dapat dihapus karena masih memiliki jadwal atau data pemeriksaan');
+        }
+
         $dokter->delete();
 
         return redirect()->route('dokter.index')

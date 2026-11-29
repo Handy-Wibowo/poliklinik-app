@@ -62,4 +62,23 @@ class User extends Authenticatable
     {
         return $this->hasMany(JadwalPeriksa::class, 'id_dokter');
     }
+
+    /**
+     * Relasi untuk memeriksa apakah akun masih dipakai data klinis
+     * sebelum dihapus (menghapususer akan cascade ke data turunan).
+     */
+    public function daftarPolis()
+    {
+        return $this->hasMany(DaftarPoli::class, 'id_pasien');
+    }
+
+    public function periksas()
+    {
+        return $this->hasManyThrough(
+            Periksa::class,
+            DaftarPoli::class,
+            'id_pasien',
+            'id_daftar_poli'
+        );
+    }
 }
