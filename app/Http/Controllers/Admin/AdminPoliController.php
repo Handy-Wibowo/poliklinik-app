@@ -51,7 +51,16 @@ class AdminPoliController extends Controller
     public function destroy(string $id)
     {
         $poli = Poli::findOrFail($id);
+
+        // users.id_poli memakai ON DELETE CASCADE, jadi menghapus poli akan
+        // ikut menghapus akun dokter yang terhubung. Cegah kehilangan data.
+        if ($poli->dokters()->exists()) {
+            return redirect()->route('polis.index')
+                ->with('error', 'Poli tidak dapat dihapus karena masih dipakai oleh dokter');
+        }
+
         $poli->delete();
-        return redirect()->route('polis.index')->with('success', 'Polis Berhasil di hapus !');
+
+        return redirect()->route('polis.index')->with('success', 'Poli berhasil di hapus');
     }
 }
