@@ -13,6 +13,14 @@
             <i class="fas fa-plus text-xs"></i>
             Tambah Obat
         </a>
+        <div class="flex gap-2">
+            <a href="{{ route('admin.export.obat.excel') }}" class="inline-flex items-center gap-2 px-4 py-2.5 border border-green-600 text-green-700 rounded-xl text-sm font-semibold hover:bg-green-50 transition">
+                <i class="fas fa-file-excel text-sm"></i> Excel
+            </a>
+            <a href="{{ route('admin.export.obat.pdf') }}" class="inline-flex items-center gap-2 px-4 py-2.5 border border-red-600 text-red-700 rounded-xl text-sm font-semibold hover:bg-red-50 transition">
+                <i class="fas fa-file-pdf text-sm"></i> PDF
+            </a>
+        </div>
     </div>
 
     {{-- Card --}}
@@ -28,6 +36,7 @@
                             <th class="px-6 py-4">Nama Obat</th>
                             <th class="px-6 py-4">Kemasan</th>
                             <th class="px-6 py-4">Harga</th>
+                            <th class="px-6 py-4">Stok</th>
                             <th class="px-6 py-4 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -47,6 +56,10 @@
 
                             <td class="px-6 py-4 text-slate-600">
                                 Rp {{ number_format($obat->harga, 0, ',', '.') }}
+                            </td>
+
+                            <td class="px-6 py-4 text-slate-600">
+                                {{ $obat->stok ?? 0 }}
                             </td>
 
                             <td class="px-6 py-4 text-right">
@@ -82,7 +95,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="text-center py-12 text-slate-400">
+                            <td colspan="5" class="text-center py-12 text-slate-400">
                                 <i class="fas fa-inbox text-3xl mb-3 block"></i>
                                 Belum ada data obat
                             </td>

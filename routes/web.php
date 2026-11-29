@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AdminPoliController;
 use App\Http\Controllers\Admin\DokterController;
+use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\ObatController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
@@ -30,6 +31,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+
+    // Export didaftar sebelum route resource supaya tidak tertelan wildcard
+    // seperti admin/dokter/{dokter}.
+    Route::get('/export/dokter-excel', [ExportController::class, 'dokterExcel'])->name('admin.export.dokter.excel');
+    Route::get('/export/dokter-pdf', [ExportController::class, 'dokterPdf'])->name('admin.export.dokter.pdf');
+    Route::get('/export/pasien-excel', [ExportController::class, 'pasienExcel'])->name('admin.export.pasien.excel');
+    Route::get('/export/pasien-pdf', [ExportController::class, 'pasienPdf'])->name('admin.export.pasien.pdf');
+    Route::get('/export/obat-excel', [ExportController::class, 'obatExcel'])->name('admin.export.obat.excel');
+    Route::get('/export/obat-pdf', [ExportController::class, 'obatPdf'])->name('admin.export.obat.pdf');
 
     Route::resource('polis', AdminPoliController::class)->except('show');
     Route::resource('dokter', DokterController::class);

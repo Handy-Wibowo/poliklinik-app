@@ -13,6 +13,14 @@
             <i class="fas fa-plus text-xs"></i>
             Tambah Pasien
         </a>
+        <div class="flex gap-2">
+            <a href="{{ route('admin.export.pasien.excel') }}" class="inline-flex items-center gap-2 px-4 py-2.5 border border-green-600 text-green-700 rounded-xl text-sm font-semibold hover:bg-green-50 transition">
+                <i class="fas fa-file-excel text-sm"></i> Excel
+            </a>
+            <a href="{{ route('admin.export.pasien.pdf') }}" class="inline-flex items-center gap-2 px-4 py-2.5 border border-red-600 text-red-700 rounded-xl text-sm font-semibold hover:bg-red-50 transition">
+                <i class="fas fa-file-pdf text-sm"></i> PDF
+            </a>
+        </div>
     </div>
 
     {{-- Card --}}
