@@ -31,7 +31,6 @@
 
                     <form action="{{ route('pasien.daftar.submit') }}" method="POST">
                         @csrf
-                        <input type="hidden" name="id_pasien" value="{{ $user->id }}">
 
                         {{-- Nomor RM --}}
                         <div class="mb-4">
