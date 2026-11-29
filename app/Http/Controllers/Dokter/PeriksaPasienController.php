@@ -28,6 +28,8 @@ class PeriksaPasienController extends Controller
 
     public function create($id)
     {
+        $this->authorizeDaftarPoli($id);
+
         $obats = Obat::all();
         return view('dokter.periksa-pasien.create', compact('obats', 'id'));
     }
@@ -35,10 +37,14 @@ class PeriksaPasienController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'id_daftar_poli' => 'required|exists:daftar_poli,id',
             'obat_json' => 'required',
             'catatan' => 'nullable|string',
             'biaya_periksa' => 'required|integer',
         ]);
+
+        // Hanya pasien milik dokter yang sedang login yang boleh diperiksa.
+        $this->authorizeDaftarPoli($request->id_daftar_poli);
 
         $obatIds = json_decode($request->obat_json, true);
 
@@ -61,5 +67,19 @@ class PeriksaPasienController extends Controller
         return redirect()
             ->route('periksa-pasien.index')
             ->with('success', 'Data periksa berhasil disimpan.');
+    }
+
+    /**
+     * Pastikan pendaftaran poli milik dokter yang sedang login.
+     */
+    private function authorizeDaftarPoli(string $id): void
+    {
+        $daftarPoli = DaftarPoli::query()
+            ->whereHas('jadwalPeriksa', function ($query) {
+                $query->where('id_dokter', Auth::id());
+            })
+            ->find($id);
+
+        abort_if($daftarPoli === null, 404);
     }
 }
