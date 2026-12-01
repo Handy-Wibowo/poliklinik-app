@@ -17,6 +17,10 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // Dipakai bersama `php artisan serve --host 0.0.0.0` supaya aset dev
+        // juga bisa diakses dari perangkat lain di jaringan yang sama.
+        host: true,
+        port: 5173,
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

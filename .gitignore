@@ -25,3 +25,6 @@ Thumbs.db
 
 # Naskah video (dokumen lokal, tidak ikut dipush)
 NASKAH-VIDEO-CRUD-POLI.md
+
+# Cache dev Vite (dihasilkan otomatis)
+public/fonts-manifest.dev.json
