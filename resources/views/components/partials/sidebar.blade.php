@@ -1,5 +1,11 @@
 <aside class="w-full bg-transparent text-slate-300 flex flex-col min-h-screen">
 
+    @php
+        // Menu mengikuti role user yang login, bukan prefix URL, supaya
+        // halaman bersama seperti /profile tetap menampilkan menu role-nya.
+        $role = auth()->user()?->role;
+    @endphp
+
     {{-- ================= BRAND ================= --}}
     <div class="px-5 py-5 border-b border-white/10">
         <div class="flex items-center gap-3">
@@ -10,17 +16,17 @@
                     Poliklinik
                 </div>
 
-                @if(request()->is('admin*'))
+                @if($role === 'admin')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-indigo-400/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">
                     Admin
                 </span>
-                @elseif(request()->is('dokter*'))
+                @elseif($role === 'dokter')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-purple-400/20 text-purple-300 border border-purple-400/30 px-2 py-0.5 rounded-md">
                     Dokter
                 </span>
-                @elseif(request()->is('pasien*'))
+                @elseif($role === 'pasien')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">
                     Pasien
@@ -42,7 +48,7 @@
 
 
         {{-- ================= ADMIN ================= --}}
-        @if(request()->is('admin*'))
+        @if($role === 'admin')
 
         <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3">
             Menu Admin
@@ -80,7 +86,7 @@
 
 
         {{-- ================= PASIEN ================= --}}
-        @if(request()->is('pasien*'))
+        @if($role === 'pasien')
 
         <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
             Menu Pasien
@@ -109,7 +115,7 @@
 
 
         {{-- ================= DOKTER ================= --}}
-        @if(request()->is('dokter*'))
+        @if($role === 'dokter')
 
         <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
             Menu Dokter
