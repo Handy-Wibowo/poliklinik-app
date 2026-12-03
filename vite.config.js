@@ -17,9 +17,13 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
-        // Dipakai bersama `php artisan serve --host 0.0.0.0` supaya aset dev
-        // juga bisa diakses dari perangkat lain di jaringan yang sama.
+        // host: true membuat Vite menulis alamat wildcard [::] ke public/hot,
+        // yang tidak bisa dibuka browser. hmr.host memaksa alamat yang valid.
+        // Untuk akses dari perangkat lain: VITE_HMR_HOST=192.168.x.x npm run dev
         host: true,
+        hmr: {
+            host: process.env.VITE_HMR_HOST || 'localhost',
+        },
         port: 5173,
         watch: {
             ignored: ['**/storage/framework/views/**'],
